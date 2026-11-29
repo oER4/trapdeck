@@ -1,0 +1,98 @@
+openapi: 3.1.0
+info:
+  title: traP Deck API
+  version: 1.0.0
+  description: traP 部内向けスライド共有サービス traP Deck の API
+
+servers:
+  - url: /api/v1
+
+tags:
+  - name: slides
+    description: slide本体とファイル
+  - name: comments
+    description: slideへのコメント
+  - name: likes
+    description: slideへのいいね
+  - name: meta
+    description: tag・現ユーザー
+
+paths:
+  /me:
+    get:
+      operationId: getMe
+      summary: 現在のログインユーザーを取得
+      tags: [meta]
+      responses:
+        "200":
+          description: ログイン中のユーザー
+          headers:
+            Cache-Control:
+              schema: { type: string }
+              example: private, no-cache, no-store, must-revalidate
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user:
+                    type: object
+                    required: [username]
+                    properties:
+                      username:
+                        type: string
+                        minLength: 1
+
+        "401":
+          description: X-Forwarded-User
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+        default:
+          description: サーバーエラー
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+components:
+  schemas:
+    ErrorCode:
+      type: string
+      description: クライアント側の分岐
+      enum:
+        - VALIDATION_FAILED
+        - TAG_CASE_CONFLICT
+        - UNAUTHENTICATED
+        - FORBIDDEN
+        - CSRF_REJECTED
+        - SLIDE_NOT_FOUND
+        - COMMENT_NOT_FOUND
+        - INVALID_FILE_TYPE
+        - ENCRYPTED_PDF
+        - FILE_TOO_LARGE
+        - UNSUPPORTED_MEDIA_TYPE
+        - INTERNAL_ERROR
+    ErrorDetail:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+          description: エラーの対象となったフィールド名
+        message:
+          type: string
+          description: エラーメッセージ
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          $ref: "#/components/schemas/ErrorCode"
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            $ref: "#/components/schemas/ErrorDetail"
