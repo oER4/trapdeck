@@ -15,4 +15,4 @@ const auth = createMiddleware<Env>(async (c, next) => {
 
 export const api = new OpenAPIHono<Env>();
 api.use(auth);
-api.route("/me", meRoutes);
+api.route("/", meRoutes);

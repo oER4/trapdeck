@@ -10,179 +10,109 @@
     }
   ],
   "components": {
-    "schemas": {},
+    "schemas": {
+      "User": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "username"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "VALIDATION_FAILED",
+          "TAG_CASE_CONFLICT",
+          "UNAUTHENTICATED",
+          "FORBIDDEN",
+          "CSRF_REJECTED",
+          "SLIDE_NOT_FOUND",
+          "COMMENT_NOT_FOUND",
+          "INVALID_FILE_TYPE",
+          "ENCRYPTED_PDF",
+          "FILE_TOO_LARGE",
+          "UNSUPPORTED_MEDIA_TYPE",
+          "INTERNAL_ERROR"
+        ]
+      }
+    },
     "parameters": {}
   },
   "paths": {
-    "/me/me": {
+    "/me": {
       "get": {
         "operationId": "getMe",
         "summary": "ログイン中のユーザーを取得する",
         "description": "ログイン中のユーザーを取得する",
-        "tags": ["meta"],
+        "tags": [
+          "meta"
+        ],
         "responses": {
           "200": {
-            "def": {
-              "type": "object",
-              "shape": {
-                "description": "ログイン中のユーザー",
-                "content": {
-                  "application/json": {
-                    "schema": {
-                      "def": {
-                        "type": "object",
-                        "shape": {
-                          "user": {
-                            "def": {
-                              "type": "object",
-                              "shape": {
-                                "username": {
-                                  "def": {
-                                    "type": "string",
-                                    "checks": [{}]
-                                  },
-                                  "type": "string"
-                                }
-                              }
-                            },
-                            "type": "object"
-                          }
-                        }
-                      },
-                      "type": "object"
+            "description": "ログイン中のユーザー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/User"
                     }
-                  }
+                  },
+                  "required": [
+                    "user"
+                  ]
                 }
               }
-            },
-            "type": "object"
+            }
           },
           "401": {
-            "def": {
-              "type": "object",
-              "shape": {
-                "description": "X-Forwarded-User",
-                "content": {
-                  "application/json": {
-                    "schema": {
-                      "def": {
-                        "type": "object",
-                        "shape": {
-                          "code": {
-                            "def": {
-                              "type": "enum",
-                              "entries": {
-                                "VALIDATION_FAILED": "VALIDATION_FAILED",
-                                "TAG_CASE_CONFLICT": "TAG_CASE_CONFLICT",
-                                "UNAUTHENTICATED": "UNAUTHENTICATED",
-                                "FORBIDDEN": "FORBIDDEN",
-                                "CSRF_REJECTED": "CSRF_REJECTED",
-                                "SLIDE_NOT_FOUND": "SLIDE_NOT_FOUND",
-                                "COMMENT_NOT_FOUND": "COMMENT_NOT_FOUND",
-                                "INVALID_FILE_TYPE": "INVALID_FILE_TYPE",
-                                "ENCRYPTED_PDF": "ENCRYPTED_PDF",
-                                "FILE_TOO_LARGE": "FILE_TOO_LARGE",
-                                "UNSUPPORTED_MEDIA_TYPE": "UNSUPPORTED_MEDIA_TYPE",
-                                "INTERNAL_ERROR": "INTERNAL_ERROR"
-                              }
-                            },
-                            "type": "enum",
-                            "enum": {
-                              "VALIDATION_FAILED": "VALIDATION_FAILED",
-                              "TAG_CASE_CONFLICT": "TAG_CASE_CONFLICT",
-                              "UNAUTHENTICATED": "UNAUTHENTICATED",
-                              "FORBIDDEN": "FORBIDDEN",
-                              "CSRF_REJECTED": "CSRF_REJECTED",
-                              "SLIDE_NOT_FOUND": "SLIDE_NOT_FOUND",
-                              "COMMENT_NOT_FOUND": "COMMENT_NOT_FOUND",
-                              "INVALID_FILE_TYPE": "INVALID_FILE_TYPE",
-                              "ENCRYPTED_PDF": "ENCRYPTED_PDF",
-                              "FILE_TOO_LARGE": "FILE_TOO_LARGE",
-                              "UNSUPPORTED_MEDIA_TYPE": "UNSUPPORTED_MEDIA_TYPE",
-                              "INTERNAL_ERROR": "INTERNAL_ERROR"
-                            },
-                            "options": [
-                              "VALIDATION_FAILED",
-                              "TAG_CASE_CONFLICT",
-                              "UNAUTHENTICATED",
-                              "FORBIDDEN",
-                              "CSRF_REJECTED",
-                              "SLIDE_NOT_FOUND",
-                              "COMMENT_NOT_FOUND",
-                              "INVALID_FILE_TYPE",
-                              "ENCRYPTED_PDF",
-                              "FILE_TOO_LARGE",
-                              "UNSUPPORTED_MEDIA_TYPE",
-                              "INTERNAL_ERROR"
-                            ]
-                          },
-                          "message": {
-                            "def": {
-                              "type": "string"
-                            },
-                            "type": "string"
-                          },
-                          "details": {
-                            "def": {
-                              "type": "optional",
-                              "innerType": {
-                                "def": {
-                                  "type": "array",
-                                  "element": {
-                                    "def": {
-                                      "type": "object",
-                                      "shape": {
-                                        "field": {
-                                          "def": {
-                                            "type": "string"
-                                          },
-                                          "type": "string"
-                                        },
-                                        "message": {
-                                          "def": {
-                                            "type": "string"
-                                          },
-                                          "type": "string"
-                                        }
-                                      }
-                                    },
-                                    "type": "object"
-                                  }
-                                },
-                                "type": "array",
-                                "element": {
-                                  "def": {
-                                    "type": "object",
-                                    "shape": {
-                                      "field": {
-                                        "def": {
-                                          "type": "string"
-                                        },
-                                        "type": "string"
-                                      },
-                                      "message": {
-                                        "def": {
-                                          "type": "string"
-                                        },
-                                        "type": "string"
-                                      }
-                                    }
-                                  },
-                                  "type": "object"
-                                }
-                              }
-                            },
-                            "type": "optional"
-                          }
-                        }
-                      },
-                      "type": "object"
-                    }
-                  }
+            "description": "X-Forwarded-User が空（本番では通常起きない保険）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
-            },
-            "type": "object"
+            }
           }
         }
       }

@@ -4,59 +4,81 @@
  */
 
 export interface paths {
-  "/me/me": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * ログイン中のユーザーを取得する
+         * @description ログイン中のユーザーを取得する
+         */
+        get: operations["getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * ログイン中のユーザーを取得する
-     * @description ログイン中のユーザーを取得する
-     */
-    get: operations["getMe"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: never;
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    schemas: {
+        User: {
+            username: string;
+        };
+        Error: {
+            code: components["schemas"]["ErrorCode"];
+            message: string;
+            details?: {
+                field: string;
+                message: string;
+            }[];
+        };
+        /** @enum {string} */
+        ErrorCode: "VALIDATION_FAILED" | "TAG_CASE_CONFLICT" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_REJECTED" | "SLIDE_NOT_FOUND" | "COMMENT_NOT_FOUND" | "INVALID_FILE_TYPE" | "ENCRYPTED_PDF" | "FILE_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "INTERNAL_ERROR";
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  getMe: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content?: never;
-      };
-      401: {
-        headers: {
-          [name: string]: unknown;
+        requestBody?: never;
+        responses: {
+            /** @description ログイン中のユーザー */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        user: components["schemas"]["User"];
+                    };
+                };
+            };
+            /** @description X-Forwarded-User が空（本番では通常起きない保険） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
-        content?: never;
-      };
     };
-  };
 }
