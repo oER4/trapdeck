@@ -1,0 +1,18 @@
+import { OpenAPIHono } from "@hono/zod-openapi";
+import { createMiddleware } from "hono/factory";
+import type { Env } from "./env.ts";
+import { meRoutes } from "./routes/me.ts";
+
+const auth = createMiddleware<Env>(async (c, next) => {
+  const devUser = process.env.NODE_ENV === "production" ? "" : (process.env.DEV_USER ?? "");
+  const username = c.req.header("X-Forwarded-User") ?? devUser;
+  if (username === "") {
+    return c.json({ code: "UNAUTHENTICATED", message: "ログインが必要です" }, 401);
+  }
+  c.set("username", username);
+  await next();
+});
+
+export const api = new OpenAPIHono<Env>();
+api.use(auth);
+api.route("/me", meRoutes);
