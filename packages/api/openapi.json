@@ -103,6 +103,22 @@
           "name",
           "slideCount"
         ]
+      },
+      "LikeState": {
+        "type": "object",
+        "properties": {
+          "likeCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "likedByMe": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "likeCount",
+          "likedByMe"
+        ]
       }
     },
     "parameters": {}
@@ -162,7 +178,7 @@
               "maxLength": 64
             },
             "required": false,
-            "name": "q",
+            "name": "name",
             "in": "query"
           },
           {
@@ -200,6 +216,106 @@
           },
           "401": {
             "description": "ユーザー名無し",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/slides/{slideId}/like": {
+      "put": {
+        "operationId": "likeSlide",
+        "summary": "スライドにいいねする",
+        "tags": [
+          "likes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "slideId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "いいね後の状態",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LikeState"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "user無し",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "スライドが存在しない（ID の形式違反を含む）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unlikeSlide",
+        "summary": "スライドのいいねを取り消す",
+        "tags": [
+          "likes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "slideId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "いいね後の状態",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LikeState"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "user無し",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "スライドが存在しない（ID の形式違反を含む）",
             "content": {
               "application/json": {
                 "schema": {

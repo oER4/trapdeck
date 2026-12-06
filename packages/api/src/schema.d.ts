@@ -41,6 +41,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/slides/{slideId}/like": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** スライドにいいねする */
+        put: operations["likeSlide"];
+        post?: never;
+        /** スライドのいいねを取り消す */
+        delete: operations["unlikeSlide"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -64,6 +82,10 @@ export interface components {
         Tag: {
             name: string;
             slideCount: number;
+        };
+        LikeState: {
+            likeCount: number;
+            likedByMe: boolean;
         };
     };
     responses: never;
@@ -108,7 +130,7 @@ export interface operations {
     tagLists: {
         parameters: {
             query?: {
-                q?: string;
+                name?: string;
                 limit?: number;
             };
             header?: never;
@@ -137,6 +159,86 @@ export interface operations {
             };
             /** @description ユーザー名無し */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    likeSlide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slideId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description いいね後の状態 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LikeState"];
+                };
+            };
+            /** @description user無し */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description スライドが存在しない（ID の形式違反を含む） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    unlikeSlide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slideId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description いいね後の状態 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LikeState"];
+                };
+            };
+            /** @description user無し */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description スライドが存在しない（ID の形式違反を含む） */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

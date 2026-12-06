@@ -42,3 +42,10 @@ export const TagListSchema = z
     items: z.array(TagSchema),
   })
   .openapi("TagList");
+
+export const LikeStateSchema = z
+  .object({
+    likeCount: z.number().int().min(0),
+    likedByMe: z.boolean(),
+  })
+  .openapi("LikeState");
