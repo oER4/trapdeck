@@ -29,3 +29,16 @@ export const UserSchema = z
     username: z.string().min(1),
   })
   .openapi("User");
+
+export const TagSchema = z
+  .object({
+    name: z.string().min(1),
+    slideCount: z.number().int().min(0),
+  })
+  .openapi("Tag");
+
+export const TagListSchema = z
+  .object({
+    items: z.array(TagSchema),
+  })
+  .openapi("TagList");

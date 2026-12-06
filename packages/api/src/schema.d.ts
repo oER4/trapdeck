@@ -24,6 +24,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** スライドのタグ一覧 */
+        get: operations["tagLists"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -41,6 +58,13 @@ export interface components {
         };
         /** @enum {string} */
         ErrorCode: "VALIDATION_FAILED" | "TAG_CASE_CONFLICT" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_REJECTED" | "SLIDE_NOT_FOUND" | "COMMENT_NOT_FOUND" | "INVALID_FILE_TYPE" | "ENCRYPTED_PDF" | "FILE_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "INTERNAL_ERROR";
+        TagList: {
+            items: components["schemas"]["Tag"][];
+        };
+        Tag: {
+            name: string;
+            slideCount: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -71,6 +95,47 @@ export interface operations {
                 };
             };
             /** @description X-Forwarded-User が空（本番では通常起きない保険） */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    tagLists: {
+        parameters: {
+            query?: {
+                q?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 使用の降順 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagList"];
+                };
+            };
+            /** @description 不正なクエリ */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description ユーザー名無し */
             401: {
                 headers: {
                     [name: string]: unknown;
