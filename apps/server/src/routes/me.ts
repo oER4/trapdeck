@@ -1,7 +1,6 @@
-import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import type { Env } from "../env.ts";
+import { createRoute, z } from "@hono/zod-openapi";
 import { UserSchema, ErrorSchema } from "../schema.ts";
-
+import { createRouter } from "../lib/router.ts";
 const getMe = createRoute({
   method: "get",
   path: "/me",
@@ -20,7 +19,7 @@ const getMe = createRoute({
     },
   },
 });
-export const meRoutes = new OpenAPIHono<Env>().openapi(getMe, (c) => {
-  c.header("Cache-Control", "private, no-cache, no-store, must-revalidate");
+export const meRoutes = createRouter().openapi(getMe, (c) => {
+  c.header("Cache-Control", "private, no-store");
   return c.json({ user: { username: c.get("username") } }, 200);
 });
