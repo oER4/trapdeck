@@ -70,7 +70,8 @@
           "ENCRYPTED_PDF",
           "FILE_TOO_LARGE",
           "UNSUPPORTED_MEDIA_TYPE",
-          "INTERNAL_ERROR"
+          "INTERNAL_ERROR",
+          "NOT_FOUND"
         ]
       },
       "TagList": {
@@ -541,7 +542,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Comment"
+                "$ref": "#/components/schemas/CommentInput"
               }
             }
           }

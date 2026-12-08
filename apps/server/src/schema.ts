@@ -13,6 +13,7 @@ export const ErrorCodeSchema = z
     "FILE_TOO_LARGE",
     "UNSUPPORTED_MEDIA_TYPE",
     "INTERNAL_ERROR",
+    "NOT_FOUND",
   ])
   .openapi("ErrorCode");
 
