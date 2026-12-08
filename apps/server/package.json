@@ -12,6 +12,7 @@
     "@hono/zod-openapi": "catalog:",
     "hono": "catalog:",
     "openapi-fetch": "catalog:",
+    "ulid": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

@@ -1,7 +1,7 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { createRouter } from "../lib/router.ts";
 import { LikeStateSchema, ErrorSchema } from "../schema.ts";
-
+import { ULID, SLIDES } from "../lib/dev-store.ts";
 const params = z.object({
   slideId: z.string(),
 });
@@ -15,7 +15,7 @@ const responses = {
     content: { "application/json": { schema: ErrorSchema } },
   },
   404: {
-    description: "スライドが存在しない（ID の形式違反を含む）",
+    description: "スライドが存在しない）",
     content: { "application/json": { schema: ErrorSchema } },
   },
 };
@@ -39,8 +39,8 @@ const unlikeSlide = createRoute({
   responses,
 });
 
-const ULID = /^[0-9A-HJKMNP-TV-Z]{26}$/;
-const SLIDES = new Set(["01JABCDEFGHJKMNPQRSTVWXYZ0"]);
+const ulid = ULID;
+const slides = SLIDES;
 const LIKES = new Map<string, Set<string>>(); // slideId → いいねした username の集合
 
 const notFound = { code: "SLIDE_NOT_FOUND" as const, message: "スライドが見つかりません" };
@@ -53,7 +53,7 @@ const likersOf = (slideId: string) => {
 export const likeRoutes = createRouter()
   .openapi(likeSlide, (c) => {
     const { slideId } = c.req.valid("param");
-    if (!ULID.test(slideId) || !SLIDES.has(slideId)) return c.json(notFound, 404);
+    if (!ulid.test(slideId) || !slides.has(slideId)) return c.json(notFound, 404);
 
     const likers = likersOf(slideId);
     likers.add(c.get("username"));
@@ -61,7 +61,7 @@ export const likeRoutes = createRouter()
   })
   .openapi(unlikeSlide, (c) => {
     const { slideId } = c.req.valid("param");
-    if (!ULID.test(slideId) || !SLIDES.has(slideId)) return c.json(notFound, 404);
+    if (!ulid.test(slideId) || !slides.has(slideId)) return c.json(notFound, 404);
 
     const likers = likersOf(slideId);
     likers.delete(c.get("username"));

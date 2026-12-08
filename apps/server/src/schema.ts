@@ -49,3 +49,27 @@ export const LikeStateSchema = z
     likedByMe: z.boolean(),
   })
   .openapi("LikeState");
+
+export const CommentSchema = z
+  .object({
+    id: z.string(),
+    slideId: z.string(),
+    body: z.string(),
+    commentedBy: z.string(),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
+  })
+  .openapi("Comment");
+
+export const CommentArraySchema = z
+  .object({
+    items: z.array(CommentSchema),
+    total: z.number().int().min(0),
+  })
+  .openapi("CommentList");
+
+export const CommentInputSchema = z
+  .object({
+    body: z.string().trim().min(1).max(2000),
+  })
+  .openapi("CommentInput");

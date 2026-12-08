@@ -4,6 +4,7 @@ import type { Env } from "./env.ts";
 import { meRoutes } from "./routes/me.ts";
 import { tagRoutes } from "./routes/tags.ts";
 import { likeRoutes } from "./routes/likes.ts";
+import { commentRoutes } from "./routes/comment.ts";
 const auth = createMiddleware<Env>(async (c, next) => {
   const devUser = process.env.NODE_ENV === "production" ? "" : (process.env.DEV_USER ?? "");
   const username = c.req.header("X-Forwarded-User") ?? devUser;
@@ -19,3 +20,4 @@ api.use(auth);
 api.route("/", meRoutes);
 api.route("/", tagRoutes);
 api.route("/", likeRoutes);
+api.route("/", commentRoutes);

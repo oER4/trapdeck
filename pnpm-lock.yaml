@@ -194,6 +194,9 @@ catalogs:
     openapi-typescript:
       specifier: ^7.13.0
       version: 7.13.0
+    ulid:
+      specifier: ^3.0.2
+      version: 3.0.2
     vite:
       specifier: npm:@voidzero-dev/vite-plus-core@8.3.8001
       version: 8.3.8001
@@ -229,6 +232,9 @@ importers:
       openapi-fetch:
         specifier: 'catalog:'
         version: 0.17.0
+      ulid:
+        specifier: 'catalog:'
+        version: 3.0.2
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1732,6 +1738,10 @@ packages:
   ufo@1.6.4:
     resolution: {integrity: sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA==}
 
+  ulid@3.0.2:
+    resolution: {integrity: sha512-yu26mwteFYzBAot7KVMqFGCVpsF6g8wXfJzQUHvu1no3+rRRSFcSV2nKeYvNPLD2J4b08jYBDhHUjeH0ygIl9w==}
+    hasBin: true
+
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
@@ -2932,6 +2942,8 @@ snapshots:
       '@typescript/typescript-win32-x64': 7.0.2
 
   ufo@1.6.4: {}
+
+  ulid@3.0.2: {}
 
   undici-types@8.9.0: {}
 

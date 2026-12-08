@@ -14,7 +14,7 @@ const getMe = createRoute({
       content: { "application/json": { schema: z.object({ user: UserSchema }) } },
     },
     401: {
-      description: "X-Forwarded-User が空（本番では通常起きない保険）",
+      description: "X-Forwarded-User が空",
       content: { "application/json": { schema: ErrorSchema } },
     },
   },
