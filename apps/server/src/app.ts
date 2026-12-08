@@ -6,6 +6,7 @@ import { tagRoutes } from "./routes/tags.ts";
 import { likeRoutes } from "./routes/likes.ts";
 import { commentRoutes } from "./routes/comment.ts";
 import { handleError } from "./lib/error.ts";
+import { csrf } from "hono/csrf";
 const auth = createMiddleware<Env>(async (c, next) => {
   const devUser = process.env.NODE_ENV === "production" ? "" : (process.env.DEV_USER ?? "");
   const username = c.req.header("X-Forwarded-User") ?? devUser;
@@ -18,6 +19,7 @@ const auth = createMiddleware<Env>(async (c, next) => {
 
 export const api = new OpenAPIHono<Env>();
 api.onError(handleError);
+api.use(csrf());
 api.use(auth);
 api.route("/", meRoutes);
 api.route("/", tagRoutes);

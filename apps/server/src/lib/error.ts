@@ -14,6 +14,10 @@ const codeByStatus: Partial<Record<number, ErrorBody>> = {
     code: "VALIDATION_FAILED",
     message: "リクエストの形式が不正です",
   },
+  403: {
+    code: "CSRF_REJECTED",
+    message: "不正な送信元からのリクエストです",
+  },
   415: {
     code: "UNSUPPORTED_MEDIA_TYPE",
     message: "content-typeが不正です",
