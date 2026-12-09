@@ -74,3 +74,41 @@ export const CommentInputSchema = z
     body: z.string().trim().min(1).max(2000),
   })
   .openapi("CommentInput");
+
+export const UlidSchema = z
+  .string()
+  .regex(/^[0-9A-HJKMNP-TV-Z]{26}$/)
+  .openapi("Ulid", { example: "01JABCDEFGHJKMNPQRSTVWXYZ0" });
+
+export const SlideSummarySchema = z
+  .object({
+    id: UlidSchema,
+    title: z.string().min(1).max(255),
+    uploadedBy: z.string().min(1).max(64),
+    thumbnailUrl: z.string().openapi({
+      format: "uri-reference",
+      example: "/api/v1/slides/01JABCDEFGHJKMNPQRSTVWXYZ0/thumbnail",
+    }),
+    tags: z.array(z.string()),
+    likeCount: z.number().int().min(0),
+    likedByMe: z.boolean(),
+    bookmarkedByMe: z.boolean(),
+  })
+  .openapi("SlideSummary");
+
+export const SlideDetailSchema = SlideSummarySchema.extend({
+  description: z.string().max(4000),
+  createdAt: z.iso.datetime(),
+  fileUrl: z.string().openapi({
+    format: "uri-reference",
+    example: "/api/v1/slides/01JABCDEFGHJKMNPQRSTVWXYZ0/file",
+  }),
+}).openapi("SlideDetail");
+
+export const SlideListSchema = z
+  .object({
+    items: z.array(SlideSummarySchema),
+    nextCursor: UlidSchema.nullable(),
+    total: z.number().int().min(0).optional(),
+  })
+  .openapi("SlideList");
