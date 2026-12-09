@@ -13,14 +13,12 @@
     "@prisma/adapter-mariadb": "catalog:",
     "@prisma/client": "catalog:",
     "hono": "catalog:",
-    "openapi-fetch": "catalog:",
     "prisma": "catalog:",
     "ulid": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "openapi-typescript": "catalog:",
-    "typescript": "npm:typescript@^5.9.3"
+    "typescript": "catalog:"
   }
 }

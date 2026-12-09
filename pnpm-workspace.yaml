@@ -26,3 +26,5 @@ overrides:
 allowBuilds:
   "@prisma/engines": true
   prisma: true
+runtimeOnFail: ignore
+pmOnFail: ignore
