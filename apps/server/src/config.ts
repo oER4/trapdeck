@@ -1,7 +1,7 @@
 import { existsSync } from "fs";
 import { z } from "@hono/zod-openapi";
 
-if (existsSync(".local")) process.loadEnvFile(".env.local");
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 export const env = z
   .object({
