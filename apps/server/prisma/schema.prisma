@@ -1,0 +1,91 @@
+generator client{
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+}
+
+datasource db {
+  provider= "mysql"
+}
+
+model Slide{
+id               String   @id @db.Char(26)
+title            String   @db.VarChar(255)
+description      String   @db.VarChar(4000)
+uploadedBy       String   @map("uploaded_by") @db.VarChar(64)
+pageCount        Int      @map("page_count") @db.UnsignedSmallInt
+originalFileName String   @map("original_file_name") @db.VarChar(255)
+fileKey          String   @map("file_key") @db.VarChar(255)
+fileSize         Int      @map("file_size") @db.UnsignedInt
+thumbnailKey     String   @map("thumbnail_key") @db.VarChar(255)
+createdAt        DateTime @default(now()) @map("created_at") @db.DateTime(3)
+updatedAt        DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+tags SlideTag[]
+comments Comment[]
+likes Like[]
+bookmarks Bookmark[]
+
+@@index([uploadedBy,id])
+@@map("slides")
+}
+model Tag {
+  id        Int      @id @default(autoincrement()) @db.UnsignedInt
+  name      String   @unique @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+
+  slides SlideTag[]
+
+  @@map("tags")
+}
+
+model SlideTag {
+  slideId  String @map("slide_id") @db.Char(26)
+  tagId    Int    @map("tag_id") @db.UnsignedInt
+  position Int    @db.UnsignedTinyInt
+
+  slide Slide @relation(fields: [slideId], references: [id], onDelete: Cascade)
+  tag   Tag   @relation(fields: [tagId], references: [id], onDelete: Restrict)
+
+  @@id([slideId, tagId])
+  @@index([tagId, slideId])
+  @@map("slide_tags")
+}
+
+model Comment {
+  id          String    @id @db.Char(26)
+  slideId     String    @map("slide_id") @db.Char(26)
+  body        String    @db.VarChar(2000)
+  commentedBy String    @map("commented_by") @db.VarChar(64)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  editedAt    DateTime? @map("edited_at") @db.DateTime(3)
+
+  slide Slide @relation(fields: [slideId], references: [id], onDelete: Cascade)
+
+  @@index([slideId, id])
+  @@map("slide_comments")
+}
+
+model Like {
+  slideId   String   @map("slide_id") @db.Char(26)
+  userName  String   @map("user_name") @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+
+  slide Slide @relation(fields: [slideId], references: [id], onDelete: Cascade)
+
+  @@id([slideId, userName])
+  @@index([userName, slideId])
+  @@map("slide_likes")
+}
+
+model Bookmark {
+  id        String   @id @db.Char(26)
+  userName  String   @map("user_name") @db.VarChar(64)
+  slideId   String   @map("slide_id") @db.Char(26)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+
+  slide Slide @relation(fields: [slideId], references: [id], onDelete: Cascade)
+
+  @@unique([userName, slideId])
+  @@index([userName, id])
+  @@map("bookmarks")
+}

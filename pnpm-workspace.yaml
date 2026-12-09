@@ -8,11 +8,14 @@ catalogMode: prefer
 catalog:
   "@hono/node-server": ^2.1.11
   "@hono/zod-openapi": ^1.6.3
+  "@prisma/adapter-mariadb": 7.10.1
+  "@prisma/client": 7.10.1
   "@types/node": ^26.6.5
   api: workspace:*
   hono: ^4.13.23
   openapi-fetch: ^0.17.0
   openapi-typescript: ^7.13.0
+  prisma: 7.10.1
   typescript: ^7.0.2
   ulid: ^3.0.2
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
@@ -20,3 +23,6 @@ catalog:
   zod: ^4.6.7
 overrides:
   vite@*: "catalog:"
+allowBuilds:
+  "@prisma/engines": true
+  prisma: true

@@ -10,8 +10,11 @@
   "dependencies": {
     "@hono/node-server": "catalog:",
     "@hono/zod-openapi": "catalog:",
+    "@prisma/adapter-mariadb": "catalog:",
+    "@prisma/client": "catalog:",
     "hono": "catalog:",
     "openapi-fetch": "catalog:",
+    "prisma": "catalog:",
     "ulid": "catalog:",
     "zod": "catalog:"
   },
