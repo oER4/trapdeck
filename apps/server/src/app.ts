@@ -6,6 +6,7 @@ import { meRoutes } from "./routes/me.ts";
 import { tagRoutes } from "./routes/tags.ts";
 import { likeRoutes } from "./routes/likes.ts";
 import { commentRoutes } from "./routes/comment.ts";
+import { slideRoutes } from "./routes/slide.ts";
 import { handleError } from "./lib/error.ts";
 import { csrf } from "hono/csrf";
 const auth = createMiddleware<Env>(async (c, next) => {
@@ -26,3 +27,4 @@ api.route("/", meRoutes);
 api.route("/", tagRoutes);
 api.route("/", likeRoutes);
 api.route("/", commentRoutes);
+api.route("/", slideRoutes);
