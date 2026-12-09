@@ -1,0 +1,24 @@
+Service:
+  mariadb:
+    image: mariadb:11.8
+    ports:
+      - "3306:3306"
+
+  environment:
+    MARIADB_DATABASE: trapdeck
+    MARIADB_USER: trapdeck
+    MARIADB_PASSWORD: trapdeck
+    MARIADB_ROOT_PASSWORD: root
+  command:
+    - --character-set-server=utf8mb4
+    - --collation-server=utf8mb4_unicode_ci
+  volumes:
+    - mariadb-data:/var/lib/mysql
+  healthcheck:
+    test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+    interval: 5s
+    timeout: 5s
+    retries: 10
+
+volumes:
+  mariadb-data:

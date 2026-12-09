@@ -1,9 +1,9 @@
 -- CreateTable
 CREATE TABLE `slides` (
-    `id` CHAR(26) NOT NULL,
+    `id` CHAR(26) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     `title` VARCHAR(255) NOT NULL,
     `description` VARCHAR(4000) NOT NULL,
-    `uploaded_by` VARCHAR(64) NOT NULL,
+    `uploaded_by` VARCHAR(64) COLLATE utf8mb4_bin NOT NULL CHECK (`uploaded_by` <> ''),
     `page_count` SMALLINT UNSIGNED NOT NULL,
     `original_file_name` VARCHAR(255) NOT NULL,
     `file_key` VARCHAR(255) NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE `tags` (
 
 -- CreateTable
 CREATE TABLE `slide_tags` (
-    `slide_id` CHAR(26) NOT NULL,
+    `slide_id` CHAR(26) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     `tag_id` INTEGER UNSIGNED NOT NULL,
     `position` TINYINT UNSIGNED NOT NULL,
 
@@ -38,10 +38,10 @@ CREATE TABLE `slide_tags` (
 
 -- CreateTable
 CREATE TABLE `slide_comments` (
-    `id` CHAR(26) NOT NULL,
-    `slide_id` CHAR(26) NOT NULL,
+    `id` CHAR(26) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    `slide_id` CHAR(26) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     `body` VARCHAR(2000) NOT NULL,
-    `commented_by` VARCHAR(64) NOT NULL,
+    `commented_by` VARCHAR(64) COLLATE utf8mb4_bin NOT NULL CHECK (`commented_by` <> ''),
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `edited_at` DATETIME(3) NULL,
 
@@ -51,8 +51,8 @@ CREATE TABLE `slide_comments` (
 
 -- CreateTable
 CREATE TABLE `slide_likes` (
-    `slide_id` CHAR(26) NOT NULL,
-    `user_name` VARCHAR(64) NOT NULL,
+    `slide_id` CHAR(26) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    `user_name` VARCHAR(64) COLLATE utf8mb4_bin NOT NULL CHECK (`user_name` <> ''),
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
     INDEX `slide_likes_user_name_slide_id_idx`(`user_name`, `slide_id`),
@@ -61,9 +61,9 @@ CREATE TABLE `slide_likes` (
 
 -- CreateTable
 CREATE TABLE `bookmarks` (
-    `id` CHAR(26) NOT NULL,
-    `user_name` VARCHAR(64) NOT NULL,
-    `slide_id` CHAR(26) NOT NULL,
+    `id` CHAR(26) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    `user_name` VARCHAR(64) COLLATE utf8mb4_bin NOT NULL CHECK (`user_name` <> ''),
+    `slide_id` CHAR(26) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
     INDEX `bookmarks_user_name_id_idx`(`user_name`, `id`),
