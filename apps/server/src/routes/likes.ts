@@ -1,6 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { createRouter } from "../lib/router.ts";
-import { LikeStateSchema, ErrorSchema, UlidSchema } from "../schema.ts";
+import { LikeStateSchema, ErrorSchema } from "../schema.ts";
 import { db } from "../lib/db.ts";
 import { slideExists } from "../lib/slide.ts";
 const params = z.object({
