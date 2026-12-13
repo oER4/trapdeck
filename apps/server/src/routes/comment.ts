@@ -9,7 +9,7 @@ import {
   UlidSchema,
 } from "../schema.ts";
 import { db } from "../lib/db.ts";
-import { SlideExists } from "../lib/slide.ts";
+import { slideExists } from "../lib/slide.ts";
 type CommentRow = {
   id: string;
   slideId: string;
@@ -129,9 +129,8 @@ const findComment = (slideId: string, commentId: string) =>
 export const commentRoutes = createRouter()
   .openapi(listComments, async (c) => {
     const { slideId } = c.req.valid("param");
-    if (!(await SlideExists(slideId))) return c.json(slideNotFound, 404);
+    if (!(await slideExists(slideId))) return c.json(slideNotFound, 404);
 
-    // ULID は作成順に並ぶので、id の昇順 = 古い順
     const rows = await db.comment.findMany({ where: { slideId }, orderBy: { id: "asc" } });
     c.header("Cache-Control", "private, no-cache");
     return c.json({ items: rows.map(toComment), total: rows.length }, 200);
@@ -139,7 +138,7 @@ export const commentRoutes = createRouter()
   .openapi(createComment, async (c) => {
     const { slideId } = c.req.valid("param");
     const { body } = c.req.valid("json");
-    if (!(await SlideExists(slideId))) return c.json(slideNotFound, 404);
+    if (!(await slideExists(slideId))) return c.json(slideNotFound, 404);
 
     const row = await db.comment.create({
       data: { id: ulid(), slideId, body, commentedBy: c.get("username") },
