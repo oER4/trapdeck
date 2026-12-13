@@ -11,7 +11,7 @@ const tagLists = createRoute({
   tags: ["meta"],
   request: {
     query: z.object({
-      name: z.string().max(64).optional(),
+      q: z.string().max(64).optional(),
       limit: z.coerce.number().int().min(1).max(500).default(50),
     }),
   },
@@ -32,8 +32,8 @@ const tagLists = createRoute({
 });
 
 export const tagRoutes = createRouter().openapi(tagLists, async (c) => {
-  const { name, limit } = c.req.valid("query");
-  const prefix = escapeLike(name?.trim().normalize("NFKC") ?? "");
+  const { q, limit } = c.req.valid("query");
+  const prefix = escapeLike(q?.trim().normalize("NFKC") ?? "");
 
   const rows = await db.tag.findMany({
     where: { name: { startsWith: prefix }, slides: { some: {} } },

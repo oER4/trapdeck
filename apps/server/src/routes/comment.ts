@@ -35,6 +35,7 @@ const error = (description: string) => ({
 const listComments = createRoute({
   method: "get",
   path: "/slides/{slideId}/comments",
+  operationId: "listComments",
   summary: "スライドに対するコメント一覧",
   tags: ["comments"],
   request: {
