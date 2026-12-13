@@ -1,8 +1,23 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { ulid } from "ulid";
-import { COMMENTS, type CommentRow, SLIDES, ULID } from "../lib/dev-store.ts";
 import { createRouter } from "../lib/router.ts";
-import { CommentInputSchema, CommentArraySchema, CommentSchema, ErrorSchema } from "../schema.ts";
+import {
+  CommentInputSchema,
+  CommentArraySchema,
+  CommentSchema,
+  ErrorSchema,
+  UlidSchema,
+} from "../schema.ts";
+import { db } from "../lib/db.ts";
+import { SlideExists } from "../lib/slide.ts";
+type CommentRow = {
+  id: string;
+  slideId: string;
+  body: string;
+  commentedBy: string;
+  createdAt: Date;
+  editedAt: Date | null;
+};
 const slideParams = z.object({
   slideId: z.string(),
 });
@@ -103,59 +118,55 @@ const toComment = (row: CommentRow) => ({
   createdAt: row.createdAt.toISOString(),
   updatedAt: (row.editedAt ?? row.createdAt).toISOString(),
 });
-const findComment = (slideId: string, commentId: string) => {
-  const row = COMMENTS.get(commentId);
-  return row && row.slideId === slideId ? row : undefined;
-};
+const findComment = (slideId: string, commentId: string) =>
+  UlidSchema.safeParse(slideId).success && UlidSchema.safeParse(commentId).success
+    ? db.comment.findFirst({
+        where: { id: commentId, slideId },
+        include: { slide: { select: { uploadedBy: true } } },
+      })
+    : null;
 
 export const commentRoutes = createRouter()
-  .openapi(listComments, (c) => {
+  .openapi(listComments, async (c) => {
     const { slideId } = c.req.valid("param");
-    if (!ULID.test(slideId) || !SLIDES.has(slideId)) return c.json(slideNotFound, 404);
+    if (!(await SlideExists(slideId))) return c.json(slideNotFound, 404);
 
-    const items = [...COMMENTS.values()]
-      .filter((row) => row.slideId === slideId)
-      .toSorted((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
-      .map(toComment);
+    // ULID は作成順に並ぶので、id の昇順 = 古い順
+    const rows = await db.comment.findMany({ where: { slideId }, orderBy: { id: "asc" } });
     c.header("Cache-Control", "private, no-cache");
-    return c.json({ items, total: items.length }, 200);
+    return c.json({ items: rows.map(toComment), total: rows.length }, 200);
   })
-  .openapi(createComment, (c) => {
+  .openapi(createComment, async (c) => {
     const { slideId } = c.req.valid("param");
     const { body } = c.req.valid("json");
-    if (!ULID.test(slideId) || !SLIDES.has(slideId)) return c.json(slideNotFound, 404);
+    if (!(await SlideExists(slideId))) return c.json(slideNotFound, 404);
 
-    const row: CommentRow = {
-      id: ulid(),
-      slideId,
-      body,
-      commentedBy: c.get("username"),
-      createdAt: new Date(),
-      editedAt: null,
-    };
-    COMMENTS.set(row.id, row);
+    const row = await db.comment.create({
+      data: { id: ulid(), slideId, body, commentedBy: c.get("username") },
+    });
     return c.json(toComment(row), 201);
   })
-  .openapi(updateComment, (c) => {
+  .openapi(updateComment, async (c) => {
     const { slideId, commentId } = c.req.valid("param");
     const { body } = c.req.valid("json");
-    const row = findComment(slideId, commentId);
+    const row = await findComment(slideId, commentId);
     if (!row) return c.json(commentNotFound, 404);
     if (row.commentedBy !== c.get("username")) return c.json(forbidden, 403);
 
-    row.body = body;
-    row.editedAt = new Date();
-    return c.json(toComment(row), 200);
+    const updated = await db.comment.update({
+      where: { id: commentId },
+      data: { body, editedAt: new Date() },
+    });
+    return c.json(toComment(updated), 200);
   })
-  .openapi(deleteComment, (c) => {
+  .openapi(deleteComment, async (c) => {
     const { slideId, commentId } = c.req.valid("param");
-    const row = findComment(slideId, commentId);
+    const row = await findComment(slideId, commentId);
     if (!row) return c.json(commentNotFound, 404);
 
     const me = c.get("username");
-    const slideOwner = SLIDES.get(slideId)?.uploadedBy;
-    if (row.commentedBy !== me && slideOwner !== me) return c.json(forbidden, 403);
+    if (row.commentedBy !== me && row.slide.uploadedBy !== me) return c.json(forbidden, 403);
 
-    COMMENTS.delete(commentId);
+    await db.comment.delete({ where: { id: commentId } });
     return c.body(null, 204);
   });

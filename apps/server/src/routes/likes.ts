@@ -1,7 +1,8 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { createRouter } from "../lib/router.ts";
-import { LikeStateSchema, ErrorSchema } from "../schema.ts";
-import { ULID, SLIDES } from "../lib/dev-store.ts";
+import { LikeStateSchema, ErrorSchema, UlidSchema } from "../schema.ts";
+import { db } from "../lib/db.ts";
+import { SlideExists } from "../lib/slide.ts";
 const params = z.object({
   slideId: z.string(),
 });
@@ -39,31 +40,27 @@ const unlikeSlide = createRoute({
   responses,
 });
 
-const ulid = ULID;
-const slides = SLIDES;
-const LIKES = new Map<string, Set<string>>(); // slideId → いいねした username の集合
-
 const notFound = { code: "SLIDE_NOT_FOUND" as const, message: "スライドが見つかりません" };
-const likersOf = (slideId: string) => {
-  let set = LIKES.get(slideId);
-  if (!set) LIKES.set(slideId, (set = new Set()));
-  return set;
-};
 
 export const likeRoutes = createRouter()
-  .openapi(likeSlide, (c) => {
+  .openapi(likeSlide, async (c) => {
     const { slideId } = c.req.valid("param");
-    if (!ulid.test(slideId) || !slides.has(slideId)) return c.json(notFound, 404);
+    if (!(await SlideExists(slideId))) return c.json(notFound, 404);
 
-    const likers = likersOf(slideId);
-    likers.add(c.get("username"));
-    return c.json({ likeCount: likers.size, likedByMe: true }, 200);
+    const userName = c.get("username");
+    await db.like.upsert({
+      where: { slideId_userName: { slideId, userName } },
+      create: { slideId, userName },
+      update: {},
+    });
+    const likeCount = await db.like.count({ where: { slideId } });
+    return c.json({ likeCount, likedByMe: true }, 200);
   })
-  .openapi(unlikeSlide, (c) => {
+  .openapi(unlikeSlide, async (c) => {
     const { slideId } = c.req.valid("param");
-    if (!ulid.test(slideId) || !slides.has(slideId)) return c.json(notFound, 404);
+    if (!(await SlideExists(slideId))) return c.json(notFound, 404);
 
-    const likers = likersOf(slideId);
-    likers.delete(c.get("username"));
-    return c.json({ likeCount: likers.size, likedByMe: false }, 200);
+    await db.like.deleteMany({ where: { slideId, userName: c.get("username") } });
+    const likeCount = await db.like.count({ where: { slideId } });
+    return c.json({ likeCount, likedByMe: false }, 200);
   });

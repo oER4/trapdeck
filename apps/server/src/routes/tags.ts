@@ -1,7 +1,8 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { createRouter } from "../lib/router.ts";
 import { TagListSchema, ErrorSchema } from "../schema.ts";
-
+import { db } from "../lib/db.ts";
+import { escapeLike } from "../lib/like.ts";
 const tagLists = createRoute({
   method: "get",
   path: "/tags",
@@ -30,21 +31,17 @@ const tagLists = createRoute({
   },
 });
 
-const TAGS = [
-  { name: "Go", slideCount: 12 },
-  { name: "TypeScript", slideCount: 8 },
-  { name: "Golang", slideCount: 2 },
-  { name: "Rust", slideCount: 5 },
-];
-
-export const tagRoutes = createRouter().openapi(tagLists, (c) => {
+export const tagRoutes = createRouter().openapi(tagLists, async (c) => {
   const { name, limit } = c.req.valid("query");
-  const prefix = name?.trim().normalize("NFKC").toLowerCase() ?? "";
+  const prefix = escapeLike(name?.trim().normalize("NFKC") ?? "");
 
-  const items = TAGS.filter((t) => t.name.toLowerCase().startsWith(prefix))
-    .toSorted((a, b) => b.slideCount - a.slideCount)
-    .slice(0, limit);
+  const rows = await db.tag.findMany({
+    where: { name: { startsWith: prefix }, slides: { some: {} } },
+    select: { name: true, _count: { select: { slides: true } } },
+    orderBy: [{ slides: { _count: "desc" } }, { name: "asc" }],
+    take: limit,
+  });
 
   c.header("Cache-Control", "private, max-age=60");
-  return c.json({ items }, 200);
+  return c.json({ items: rows.map((t) => ({ name: t.name, slideCount: t._count.slides })) }, 200);
 });
