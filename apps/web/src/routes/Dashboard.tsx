@@ -1,24 +1,19 @@
 import { useSlideList } from "../features/slides/queries.ts";
-import { SlideGrid } from "../features/slides/SlideGrid.tsx";
 import { usePopularTags } from "../features/tags/queries.ts";
 import { Badge, TextInput, Group } from "@mantine/core";
 import { Link } from "react-router";
 import { useDebouncedValue } from "@mantine/hooks";
 import { useState } from "react";
-import { SlideGridSkeleton } from "../features/slides/SlideGridSkeleton.tsx";
-import { ErrorView } from "../components/ErrorView.tsx";
-
+import { SlideListBody } from "../features/slides/SlideListBody.tsx";
 export function Dashboard() {
   const [search, setSearch] = useState("");
   const [q] = useDebouncedValue(search, 300);
 
   const tags = usePopularTags();
-  const { data, isPending, isError, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
-    useSlideList({
-      q: q === "" ? undefined : q,
-    });
+  const list = useSlideList({
+    q: q === "" ? undefined : q,
+  });
 
-  const slides = data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <div className="mx-auto max-w-[1136px] px-6 py-8">
       <Group justify="space-between" mb="lg">
@@ -30,21 +25,7 @@ export function Dashboard() {
           className="w-[400px]"
         />
       </Group>
-      {isPending ? (
-        <SlideGridSkeleton />
-      ) : isError ? (
-        <ErrorView onRetry={() => refetch()} />
-      ) : slides.length === 0 ? (
-        <p className="py-12 text-center text-fg-muted">見つかりませんでした</p>
-      ) : (
-        <SlideGrid
-          slides={slides}
-          hasNextPage={hasNextPage}
-          isFetchingNextPage={isFetchingNextPage}
-          fetchNextPage={fetchNextPage}
-          autoLoad={data.pages.length < 3}
-        />
-      )}
+      <SlideListBody query={list} autoLoad={(list.data?.pages.length ?? 0) < 3} />
       <h2 className="mt-12 mb-4 text-2xl font-bold">人気のタグ</h2>
       <div className="flex flex-wrap gap-3">
         {tags.data?.items.map((tag) => (

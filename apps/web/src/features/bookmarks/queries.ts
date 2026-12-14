@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { client } from "api";
-
+import { useInfiniteQuery } from "@tanstack/react-query";
 export const useTogglebookMark = (slideId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -19,3 +19,17 @@ export const useTogglebookMark = (slideId: string) => {
       ]),
   });
 };
+
+export const useBookmarkList = () =>
+  useInfiniteQuery({
+    queryKey: ["bookmarks", "list"],
+    queryFn: async ({ pageParam }) => {
+      const { data, error } = await client.GET("/bookmarks", {
+        params: { query: { after: pageParam } },
+      });
+      if (error) throw error;
+      return data;
+    },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+  });

@@ -2,13 +2,18 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { RootLayout } from "./routes/RootLayout.tsx";
 import { Dashboard } from "./routes/Dashboard.tsx";
+import { Tag } from "./routes/Tag.tsx";
+import { Deck } from "./routes/Decks.tsx";
+import { Bookmark } from "./routes/Bookmark.tsx";
 const router = createBrowserRouter([
   {
     path: "/",
     element: <RootLayout />,
     children: [
       { index: true, element: <Dashboard /> },
-      { path: "bookmark", element: <p>Bookmark</p> },
+      { path: "tags/:tag", element: <Tag /> },
+      { path: "decks/:user", element: <Deck /> },
+      { path: "bookmark", element: <Bookmark /> },
     ],
   },
 ]);
