@@ -10,9 +10,11 @@
     "preview": "vp preview"
   },
   "dependencies": {
+    "@tanstack/react-query": "catalog:",
     "api": "catalog:",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-router": "catalog:"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
