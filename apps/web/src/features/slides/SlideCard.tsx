@@ -2,7 +2,7 @@ import { Badge, Button, Card, Group, Image, Text } from "@mantine/core";
 import { Link } from "react-router";
 import type { components } from "api";
 import { LikeButton } from "../likes/LikeButton.tsx";
-
+import { BookmarkButton } from "../bookmarks/BookmarkButton.tsx";
 type SlideSummary = components["schemas"]["SlideSummary"];
 type Props = { slide: SlideSummary };
 
@@ -26,7 +26,10 @@ export function SlideCard({ slide }: Props) {
         <Text fw={700} truncate>
           {slide.title}
         </Text>
-        <LikeButton slideId={slide.id} likedByMe={slide.likedByMe} likeCount={slide.likeCount} />
+        <Group gap={4} wrap="nowrap">
+          <LikeButton slideId={slide.id} likedByMe={slide.likedByMe} likeCount={slide.likeCount} />
+          <BookmarkButton slideId={slide.id} bookmarkedByMe={slide.bookmarkedByMe} />
+        </Group>
       </Group>
 
       <Group gap={6} mt="sm" wrap="nowrap" className="overflow-hidden">
