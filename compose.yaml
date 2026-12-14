@@ -2,7 +2,7 @@ services:
   mariadb:
     image: mariadb:11.8
     ports:
-      - "3306:3306"
+      - "3307:3306"
     environment:
       MARIADB_DATABASE: trapdeck
       MARIADB_USER: trapdeck
