@@ -35,3 +35,25 @@ export const toSlideDetail = (row: DetailRow) => ({
   createdAt: row.createdAt.toISOString(),
   fileUrl: `/api/v1/slides/${row.id}/file`,
 });
+
+export const listSlidePage = async (
+  where: Prisma.SlideWhereInput,
+  { limit, after }: { limit: number; after?: string },
+  me: string,
+) => {
+  const total = after ? undefined : await db.slide.count({ where });
+  const rows = await db.slide.findMany({
+    where: after ? { AND: [where, { id: { lt: after } }] } : where,
+    orderBy: { id: "desc" },
+    take: limit + 1,
+    select: summarySelect(me),
+  });
+
+  const page = rows.slice(0, limit);
+  const nextCursor = rows.length > limit ? (page.at(-1)?.id ?? null) : null;
+  return {
+    items: page.map(toSlideSummary),
+    nextCursor,
+    total,
+  };
+};
