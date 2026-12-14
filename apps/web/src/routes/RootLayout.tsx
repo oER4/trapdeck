@@ -5,6 +5,7 @@ import HomeIcon from "~icons/akar-icons/home-alt1";
 import BookmarkListIcon from "~icons/andrsrxn/calendar-list";
 import UploadIcon from "~icons/ant-design/upload-outlined";
 import { AppHeader } from "../components/AppHeader";
+import { ScrollToTop } from "../components/ScrollToTop";
 export function RootLayout() {
   const [opened, { toggle }] = useDisclosure();
   return (
@@ -39,6 +40,7 @@ export function RootLayout() {
 
       <AppShell.Main>
         <Outlet />
+        <ScrollToTop />
       </AppShell.Main>
     </AppShell>
   );
