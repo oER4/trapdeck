@@ -1,3 +1,6 @@
+/* M PLUS 1 (UI) / M PLUS 1 Code (等幅)。Figma の Text Style と同じファミリー */
+@import url("https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;600;700&family=M+PLUS+1+Code:wght@400&display=swap");
+
 /* レイヤーの順番：後ろほど強い。
    base（Tailwind のリセット）< mantine（部品の見た目）< utilities（Tailwind のクラス） */
 @layer theme, base, mantine, components, utilities;
@@ -8,3 +11,6 @@
 
 /* layer 版を読む。中身が @layer mantine { ... } に入っている */
 @import "@mantine/core/styles.layer.css";
+
+/* ブランドカラーと Semantic トークン */
+@import "./tokens.css";

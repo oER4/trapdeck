@@ -8,8 +8,14 @@ catalogMode: prefer
 catalog:
   "@hono/node-server": ^2.1.11
   "@hono/zod-openapi": ^1.6.3
+  "@iconify-json/akar-icons": ^1.2.7
+  "@iconify-json/andrsrxn": ^1.2.6
+  "@iconify-json/ant-design": ^1.2.9
+  "@iconify-json/fluent": ^1.2.63
   "@prisma/adapter-mariadb": 7.10.1
   "@prisma/client": 7.10.1
+  "@svgr/core": ^8.1.0
+  "@svgr/plugin-jsx": ^8.1.0
   "@tanstack/react-query": ^5.108.7
   "@types/node": ^26.6.5
   api: workspace:*
@@ -20,6 +26,7 @@ catalog:
   react-router: ^8.5.4
   typescript: ^7.0.2
   ulid: ^3.0.2
+  unplugin-icons: ^24.0.1
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
   vite-plus: 1.8.0
   zod: ^4.6.7

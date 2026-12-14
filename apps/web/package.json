@@ -19,6 +19,12 @@
     "react-router": "catalog:"
   },
   "devDependencies": {
+    "@iconify-json/akar-icons": "catalog:",
+    "@iconify-json/andrsrxn": "catalog:",
+    "@iconify-json/ant-design": "catalog:",
+    "@iconify-json/fluent": "catalog:",
+    "@svgr/core": "catalog:",
+    "@svgr/plugin-jsx": "catalog:",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
@@ -29,6 +35,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
+    "unplugin-icons": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   }

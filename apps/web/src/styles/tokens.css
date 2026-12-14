@@ -1,0 +1,153 @@
+/* traP Deck のデザイントークン。
+   元: trapdecks/design-tokens（palette.mjs → semantic.mjs が生成したもの）を移植。
+   色はすべて oklch。hex は使わない。 */
+
+/* ═══ 1. PRIMITIVE — 色そのもの。light / dark で値は変わらない ═══
+   Semantic の定義以外からは参照しないこと。 */
+@theme {
+  --color-brand-50: oklch(97.1% 0.0186 175.7);
+  --color-brand-100: oklch(93.6% 0.0584 175.7);
+  --color-brand-200: oklch(88.5% 0.1281 175.7);
+  --color-brand-300: oklch(82.8% 0.1365 175.7);
+  --color-brand-400: oklch(75.2% 0.1295 175.7);
+  --color-brand-500: oklch(70.6% 0.1164 175.7);
+  --color-brand-600: oklch(64.5% 0.0934 175.7);
+  --color-brand-700: oklch(57.7% 0.0673 175.7);
+  --color-brand-800: oklch(50.7% 0.0437 175.7);
+  --color-brand-900: oklch(44% 0.0257 175.7);
+  --color-neutral-50: oklch(98.5% 0.0007 190);
+  --color-neutral-100: oklch(95.5% 0.0031 190);
+  --color-neutral-200: oklch(90.5% 0.0089 190);
+  --color-neutral-300: oklch(84.5% 0.0098 190);
+  --color-neutral-400: oklch(78% 0.0094 190);
+  --color-neutral-500: oklch(70.5% 0.0082 190);
+  --color-neutral-600: oklch(61.5% 0.0063 190);
+  --color-neutral-700: oklch(51% 0.0042 190);
+  --color-neutral-800: oklch(38.5% 0.0023 190);
+  --color-neutral-900: oklch(29% 0.0012 190);
+  --color-neutral-1000: oklch(21.5% 0 190);
+  --color-neutral-1100: oklch(16.5% 0 190);
+  --color-danger-50: oklch(97.1% 0.0027 27);
+  --color-danger-100: oklch(93.6% 0.0099 27);
+  --color-danger-200: oklch(88.5% 0.0273 27);
+  --color-danger-300: oklch(82.8% 0.0584 27);
+  --color-danger-400: oklch(76.9% 0.1034 27);
+  --color-danger-500: oklch(70.6% 0.1603 27);
+  --color-danger-600: oklch(64.5% 0.2167 27);
+  --color-danger-700: oklch(57.7% 0.2027 27);
+  --color-danger-800: oklch(50.7% 0.1564 27);
+  --color-danger-900: oklch(44% 0.1094 27);
+  --color-warning-50: oklch(97.1% 0.004 70);
+  --color-warning-100: oklch(93.6% 0.0144 70);
+  --color-warning-200: oklch(88.5% 0.0396 70);
+  --color-warning-300: oklch(82.8% 0.0834 70);
+  --color-warning-400: oklch(76.9% 0.1261 70);
+  --color-warning-500: oklch(70.6% 0.1318 70);
+  --color-warning-600: oklch(64.5% 0.1258 70);
+  --color-warning-700: oklch(57.7% 0.1077 70);
+  --color-warning-800: oklch(50.7% 0.0831 70);
+  --color-warning-900: oklch(44% 0.0581 70);
+  --color-info-50: oklch(97.1% 0.0026 250);
+  --color-info-100: oklch(93.6% 0.0092 250);
+  --color-info-200: oklch(88.5% 0.0249 250);
+  --color-info-300: oklch(82.8% 0.0514 250);
+  --color-info-400: oklch(76.9% 0.0877 250);
+  --color-info-500: oklch(70.6% 0.1302 250);
+  --color-info-600: oklch(64.5% 0.1552 250);
+  --color-info-700: oklch(57.7% 0.133 250);
+  --color-info-800: oklch(50.7% 0.1026 250);
+  --color-info-900: oklch(44% 0.0717 250);
+}
+
+/* ═══ 2. SEMANTIC — 役割 → Primitive。ここだけがモードで変わる ═══
+   コンポーネントが参照してよいのはこの層（と、下の Tailwind 名）。 */
+:root,
+[data-mantine-color-scheme="light"] {
+  --surface-base: oklch(100% 0 0);
+  --surface-sunken: var(--color-neutral-100);
+  --surface-hover: var(--color-brand-50);
+  --text-primary: var(--color-neutral-900);
+  --text-secondary: var(--color-neutral-800);
+  --text-muted: var(--color-neutral-700);
+  --text-on-accent: var(--color-neutral-900);
+  --border-default: var(--color-neutral-200);
+  --border-strong: var(--color-neutral-400);
+  --action-primary: var(--color-brand-400);
+  --action-primary-hover: var(--color-brand-500);
+  --action-primary-text: var(--color-neutral-900);
+  --action-subtle: var(--color-brand-50);
+  --action-subtle-text: var(--color-brand-800);
+  --action-subtle-border: var(--color-brand-200);
+  --focus-ring: var(--color-brand-700);
+  --feedback-danger: var(--color-danger-700);
+  --feedback-danger-subtle: var(--color-danger-50);
+  --feedback-danger-border: var(--color-danger-200);
+  --feedback-success: var(--color-brand-600);
+  --feedback-warning: var(--color-warning-700);
+  --feedback-info: var(--color-info-600);
+}
+
+[data-mantine-color-scheme="dark"] {
+  --surface-base: var(--color-neutral-1000);
+  --surface-sunken: var(--color-neutral-1100);
+  --surface-hover: var(--color-neutral-900);
+  --text-primary: var(--color-neutral-50);
+  --text-secondary: var(--color-neutral-200);
+  --text-muted: var(--color-neutral-400);
+  --text-on-accent: var(--color-neutral-1100);
+  --border-default: var(--color-neutral-800);
+  --border-strong: var(--color-neutral-700);
+  --action-primary: var(--color-brand-400);
+  --action-primary-hover: var(--color-brand-300);
+  --action-primary-text: var(--color-neutral-1100);
+  --action-subtle: var(--color-neutral-900);
+  --action-subtle-text: var(--color-brand-300);
+  --action-subtle-border: var(--color-neutral-800);
+  --focus-ring: var(--color-brand-200);
+  --feedback-danger: var(--color-danger-500);
+  --feedback-danger-subtle: var(--color-neutral-900);
+  --feedback-danger-border: var(--color-danger-800);
+  --feedback-success: var(--color-brand-400);
+  --feedback-warning: var(--color-warning-400);
+  --feedback-info: var(--color-info-400);
+}
+
+/* ═══ 3. TAILWIND への接続 — bg-surface / text-fg-muted / border-line など ═══
+   inline なので var() のまま出力され、モードの切り替えがユーティリティにも伝わる。 */
+@theme inline {
+  --color-surface: var(--surface-base);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-hover: var(--surface-hover);
+  --color-fg: var(--text-primary);
+  --color-fg-secondary: var(--text-secondary);
+  --color-fg-muted: var(--text-muted);
+  --color-fg-on-accent: var(--text-on-accent);
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--action-primary);
+  --color-accent-hover: var(--action-primary-hover);
+  --color-accent-fg: var(--action-primary-text);
+  --color-accent-subtle: var(--action-subtle);
+  --color-accent-subtle-fg: var(--action-subtle-text);
+  --color-accent-subtle-line: var(--action-subtle-border);
+  --color-ring: var(--focus-ring);
+  --color-danger: var(--feedback-danger);
+  --color-danger-subtle: var(--feedback-danger-subtle);
+  --color-danger-line: var(--feedback-danger-border);
+  --color-success: var(--feedback-success);
+  --color-warning: var(--feedback-warning);
+  --color-info: var(--feedback-info);
+  --font-sans: "M PLUS 1", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  --font-mono: "M PLUS 1 Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Mantine への接続（地・文字・境界線）は theme.ts の cssVariablesResolver で行う。 */
+
+@layer base {
+  body {
+    background: var(--surface-base);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.8; /* 日本語は行間を広く。Figma body/md と同値 */
+  }
+}

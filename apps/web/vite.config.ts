@@ -1,8 +1,8 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import Icons from "unplugin-icons/vite";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
-// https://vite.dev/config/
 export default defineConfig({
   lint: {
     plugins: ["react", "typescript", "oxc"],
@@ -31,7 +31,7 @@ export default defineConfig({
     // Remove this `apply` property to enable devtools for build as well
     apply: "serve",
   },
-  plugins: lazyPlugins(() => [react(), tailwindcss()]),
+  plugins: lazyPlugins(() => [react(), tailwindcss(), Icons({ compiler: "jsx", jsx: "react" })]),
   server: {
     proxy: { "/api": "http://localhost:8787" },
   },
