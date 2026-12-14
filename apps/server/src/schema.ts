@@ -51,6 +51,11 @@ export const LikeStateSchema = z
   })
   .openapi("LikeState");
 
+export const bookmarkStateSchema = z
+  .object({
+    bookmarkedByMe: z.boolean(),
+  })
+  .openapi("bookmarkState");
 export const CommentSchema = z
   .object({
     id: z.string(),
