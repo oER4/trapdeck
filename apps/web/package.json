@@ -10,6 +10,8 @@
     "preview": "vp preview"
   },
   "dependencies": {
+    "@mantine/core": "^9.9.1",
+    "@mantine/hooks": "^9.9.1",
     "@tanstack/react-query": "catalog:",
     "api": "catalog:",
     "react": "^19.3.1",
@@ -17,6 +19,7 @@
     "react-router": "catalog:"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
@@ -24,6 +27,7 @@
     "@vitejs/devtools-rolldown": "^0.8.3",
     "@vitejs/devtools-vite": "^0.8.3",
     "@vitejs/plugin-react": "^6.3.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "catalog:",
     "vite-plus": "catalog:"
