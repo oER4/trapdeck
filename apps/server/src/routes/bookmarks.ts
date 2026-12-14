@@ -1,9 +1,10 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { createRouter } from "../lib/router.ts";
-import { bookmarkStateSchema, ErrorSchema } from "../schema.ts";
+import { bookmarkStateSchema, ErrorSchema, UlidSchema, SlideListSchema } from "../schema.ts";
 import { db } from "../lib/db.ts";
-import { slideExists } from "../lib/slide.ts";
+import { slideExists, listSlidePage } from "../lib/slide.ts";
 import { ulid } from "ulid";
+import type { Prisma } from "../generated/prisma/client.ts";
 const params = z.object({
   slideId: z.string(),
 });
@@ -40,7 +41,33 @@ const disbookMarkSlide = createRoute({
   request: { params },
   responses,
 });
-
+const listBookmarks = createRoute({
+  method: "get",
+  path: "/bookmarks",
+  operationId: "listBookmarks",
+  summary: "ブックマークの一覧を取り出す",
+  tags: ["bookmarks"],
+  request: {
+    query: z.object({
+      limit: z.coerce.number().int().min(1).max(100).default(24),
+      after: UlidSchema.optional(),
+    }),
+  },
+  responses: {
+    200: {
+      description: "スライドの一覧を取得",
+      content: { "application/json": { schema: SlideListSchema } },
+    },
+    400: {
+      description: "不正なクエリ",
+      content: { "application/json": { schema: ErrorSchema } },
+    },
+    401: {
+      description: "user無し",
+      content: { "application/json": { schema: ErrorSchema } },
+    },
+  },
+});
 const notFound = { code: "SLIDE_NOT_FOUND" as const, message: "スライドが見つかりません" };
 
 export const bookMarkRoutes = createRouter()
@@ -62,4 +89,12 @@ export const bookMarkRoutes = createRouter()
 
     await db.bookmark.deleteMany({ where: { slideId, userName: c.get("username") } });
     return c.json({ bookmarkedByMe: false }, 200);
+  })
+  .openapi(listBookmarks, async (c) => {
+    const { limit, after } = c.req.valid("query");
+    const me = c.get("username");
+    const where: Prisma.SlideWhereInput = {};
+    where.bookmarks = { some: { userName: me } };
+    c.header("Cache-Control", "private, no-cache");
+    return c.json(await listSlidePage(where, { limit, after }, me), 200);
   });
