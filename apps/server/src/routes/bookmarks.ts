@@ -55,7 +55,7 @@ const listBookmarks = createRoute({
   },
   responses: {
     200: {
-      description: "スライドの一覧を取得",
+      description: "ブックマークしたスライドの一覧",
       content: { "application/json": { schema: SlideListSchema } },
     },
     400: {
@@ -70,7 +70,7 @@ const listBookmarks = createRoute({
 });
 const notFound = { code: "SLIDE_NOT_FOUND" as const, message: "スライドが見つかりません" };
 
-export const bookMarkRoutes = createRouter()
+export const bookmarkRoutes = createRouter()
   .openapi(bookMarkSlide, async (c) => {
     const { slideId } = c.req.valid("param");
     if (!(await slideExists(slideId))) return c.json(notFound, 404);
