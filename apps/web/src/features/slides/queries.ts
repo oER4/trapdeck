@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, keepPreviousData } from "@tanstack/react-query";
 import { client } from "api";
 
 type ListParams = {
@@ -17,6 +17,7 @@ export const useSlideList = (params: ListParams) =>
       if (error) throw error;
       return data;
     },
+    placeholderData: keepPreviousData,
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
