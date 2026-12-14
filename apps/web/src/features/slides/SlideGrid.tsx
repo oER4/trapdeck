@@ -38,7 +38,6 @@ export function SlideGrid({
   });
   const items = virtualizer.getVirtualItems();
 
-  // ③ 最後の行が見えたら続きを読む
   useEffect(() => {
     const last = items.at(-1);
     if (!last) return;
