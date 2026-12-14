@@ -18,7 +18,7 @@ const responses = {
     content: { "application/json": { schema: ErrorSchema } },
   },
   404: {
-    description: "スライドが存在しない）",
+    description: "スライドが存在しない",
     content: { "application/json": { schema: ErrorSchema } },
   },
 };
