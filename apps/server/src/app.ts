@@ -7,7 +7,6 @@ import { tagRoutes } from "./routes/tags.ts";
 import { likeRoutes } from "./routes/likes.ts";
 import { commentRoutes } from "./routes/comment.ts";
 import { slideRoutes } from "./routes/slide.ts";
-import { bookmarkStateSchema } from "./schema.ts";
 import { handleError } from "./lib/error.ts";
 import { csrf } from "hono/csrf";
 import { bookMarkRoutes } from "./routes/bookmarks.ts";

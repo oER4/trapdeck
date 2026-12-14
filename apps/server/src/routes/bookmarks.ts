@@ -54,14 +54,12 @@ export const bookMarkRoutes = createRouter()
       create: { id: ulid(), userName, slideId },
       update: {},
     });
-    const likeCount = await db.like.count({ where: { slideId } });
     return c.json({ bookmarkedByMe: true }, 200);
   })
   .openapi(disbookMarkSlide, async (c) => {
     const { slideId } = c.req.valid("param");
     if (!(await slideExists(slideId))) return c.json(notFound, 404);
 
-    await db.like.deleteMany({ where: { slideId, userName: c.get("username") } });
-    const likeCount = await db.like.count({ where: { slideId } });
+    await db.bookmark.deleteMany({ where: { slideId, userName: c.get("username") } });
     return c.json({ bookmarkedByMe: false }, 200);
   });

@@ -55,7 +55,7 @@ export const bookmarkStateSchema = z
   .object({
     bookmarkedByMe: z.boolean(),
   })
-  .openapi("bookmarkState");
+  .openapi("BookmarkState");
 export const CommentSchema = z
   .object({
     id: z.string(),
