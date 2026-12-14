@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vpx --watch src/main.ts",
-    "gen:openapi": "vpx scripts/gen-openapi.ts"
+    "gen:openapi": "vpx scripts/gen-openapi.ts",
+    "seed": "vpx scripts/seed.ts"
   },
   "dependencies": {
     "@hono/node-server": "catalog:",

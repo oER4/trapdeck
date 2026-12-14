@@ -67,46 +67,7 @@ export interface paths {
             cookie?: never;
         };
         /** スライドに対するコメント一覧 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    slideId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description コメントの一覧 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CommentList"];
-                    };
-                };
-                /** @description User が空 */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description スライドが存在しない */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["listComments"];
         put?: never;
         /** スライドに対するコメントの投稿をする */
         post: operations["createComment"];
@@ -132,6 +93,75 @@ export interface paths {
         head?: never;
         /** コメントの更新 */
         patch: operations["updateComment"];
+        trace?: never;
+    };
+    "/slides/{slideId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** スライドを取得 */
+        get: operations["getSlide"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/slides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** スライドを一括取得 */
+        get: operations["listSlides"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/slides/{slideId}/bookmark": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** スライドにブックマークをする */
+        put: operations["bookmarkSlide"];
+        post?: never;
+        /** スライドブックマークを取り消す */
+        delete: operations["unbookmarkSlide"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bookmarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ブックマークの一覧を取り出す */
+        get: operations["listBookmarks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
@@ -179,6 +209,40 @@ export interface components {
         CommentInput: {
             body: string;
         };
+        SlideDetail: components["schemas"]["SlideSummary"] & {
+            description: string;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: uri-reference
+             * @example /api/v1/slides/01JABCDEFGHJKMNPQRSTVWXYZ0/file
+             */
+            fileUrl: string;
+        };
+        /** @example 01JABCDEFGHJKMNPQRSTVWXYZ0 */
+        Ulid: string;
+        SlideSummary: {
+            id: components["schemas"]["Ulid"];
+            title: string;
+            uploadedBy: string;
+            /**
+             * Format: uri-reference
+             * @example /api/v1/slides/01JABCDEFGHJKMNPQRSTVWXYZ0/thumbnail
+             */
+            thumbnailUrl: string;
+            tags: string[];
+            likeCount: number;
+            likedByMe: boolean;
+            bookmarkedByMe: boolean;
+        };
+        SlideList: {
+            items: components["schemas"]["SlideSummary"][];
+            nextCursor: components["schemas"]["Ulid"] & (string | null);
+            total?: number;
+        };
+        BookmarkState: {
+            bookmarkedByMe: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -222,7 +286,7 @@ export interface operations {
     tagLists: {
         parameters: {
             query?: {
-                name?: string;
+                q?: string;
                 limit?: number;
             };
             header?: never;
@@ -330,6 +394,46 @@ export interface operations {
                 };
             };
             /** @description スライドが存在しない） */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listComments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slideId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description コメントの一覧 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentList"];
+                };
+            };
+            /** @description User が空 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description スライドが存在しない */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -495,6 +599,211 @@ export interface operations {
             };
             /** @description コメントが存在しない */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getSlide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slideId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description スライドの詳細を取得 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlideDetail"];
+                };
+            };
+            /** @description user無し */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description スライドが存在しない */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listSlides: {
+        parameters: {
+            query?: {
+                limit?: number;
+                after?: components["schemas"]["Ulid"];
+                uploadedBy?: string;
+                tag?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description スライドの一覧を取得 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlideList"];
+                };
+            };
+            /** @description 不正なクエリ */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description user無し */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    bookmarkSlide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slideId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description bookmark後の状態 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookmarkState"];
+                };
+            };
+            /** @description user無し */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description スライドが存在しない */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    unbookmarkSlide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slideId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description bookmark後の状態 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookmarkState"];
+                };
+            };
+            /** @description user無し */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description スライドが存在しない */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listBookmarks: {
+        parameters: {
+            query?: {
+                limit?: number;
+                after?: components["schemas"]["Ulid"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description ブックマークしたスライドの一覧 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlideList"];
+                };
+            };
+            /** @description 不正なクエリ */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description user無し */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

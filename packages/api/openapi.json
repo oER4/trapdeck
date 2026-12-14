@@ -185,6 +185,133 @@
         "required": [
           "body"
         ]
+      },
+      "SlideDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SlideSummary"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "fileUrl": {
+                "type": "string",
+                "format": "uri-reference",
+                "example": "/api/v1/slides/01JABCDEFGHJKMNPQRSTVWXYZ0/file"
+              }
+            },
+            "required": [
+              "description",
+              "createdAt",
+              "fileUrl"
+            ]
+          }
+        ]
+      },
+      "Ulid": {
+        "type": "string",
+        "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+        "example": "01JABCDEFGHJKMNPQRSTVWXYZ0"
+      },
+      "SlideSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Ulid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "uploadedBy": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "format": "uri-reference",
+            "example": "/api/v1/slides/01JABCDEFGHJKMNPQRSTVWXYZ0/thumbnail"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "likeCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "likedByMe": {
+            "type": "boolean"
+          },
+          "bookmarkedByMe": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "uploadedBy",
+          "thumbnailUrl",
+          "tags",
+          "likeCount",
+          "likedByMe",
+          "bookmarkedByMe"
+        ]
+      },
+      "SlideList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlideSummary"
+            }
+          },
+          "nextCursor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Ulid"
+              },
+              {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "BookmarkState": {
+        "type": "object",
+        "properties": {
+          "bookmarkedByMe": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "bookmarkedByMe"
+        ]
       }
     },
     "parameters": {}
@@ -244,7 +371,7 @@
               "maxLength": 64
             },
             "required": false,
-            "name": "name",
+            "name": "q",
             "in": "query"
           },
           {
@@ -395,6 +522,7 @@
     },
     "/slides/{slideId}/comments": {
       "get": {
+        "operationId": "listComments",
         "summary": "スライドに対するコメント一覧",
         "tags": [
           "comments"
@@ -650,6 +778,310 @@
           },
           "404": {
             "description": "コメントが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/slides/{slideId}": {
+      "get": {
+        "operationId": "getSlide",
+        "summary": "スライドを取得",
+        "tags": [
+          "slides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "slideId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "スライドの詳細を取得",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "user無し",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "スライドが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/slides": {
+      "get": {
+        "operationId": "listSlides",
+        "summary": "スライドを一括取得",
+        "tags": [
+          "slides"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 24
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "$ref": "#/components/schemas/Ulid"
+            },
+            "required": false,
+            "name": "after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "uploadedBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "tag",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "スライドの一覧を取得",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "不正なクエリ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "user無し",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/slides/{slideId}/bookmark": {
+      "put": {
+        "operationId": "bookmarkSlide",
+        "summary": "スライドにブックマークをする",
+        "tags": [
+          "bookmarks"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "slideId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "bookmark後の状態",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookmarkState"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "user無し",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "スライドが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unbookmarkSlide",
+        "summary": "スライドブックマークを取り消す",
+        "tags": [
+          "bookmarks"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "slideId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "bookmark後の状態",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookmarkState"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "user無し",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "スライドが存在しない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookmarks": {
+      "get": {
+        "operationId": "listBookmarks",
+        "summary": "ブックマークの一覧を取り出す",
+        "tags": [
+          "bookmarks"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 24
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "$ref": "#/components/schemas/Ulid"
+            },
+            "required": false,
+            "name": "after",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ブックマークしたスライドの一覧",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlideList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "不正なクエリ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "user無し",
             "content": {
               "application/json": {
                 "schema": {
