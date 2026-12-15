@@ -9,6 +9,7 @@
     "seed": "vpx scripts/seed.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "catalog:",
     "@hono/node-server": "catalog:",
     "@hono/zod-openapi": "catalog:",
     "@prisma/adapter-mariadb": "catalog:",

@@ -1,42 +1,51 @@
-import { AppShell, NavLink } from "@mantine/core";
+import { AppShell, Drawer, NavLink } from "@mantine/core"; // ← Drawer を足す
 import { useDisclosure } from "@mantine/hooks";
 import { Link, Outlet } from "react-router";
 import HomeIcon from "~icons/akar-icons/home-alt1";
 import BookmarkListIcon from "~icons/andrsrxn/calendar-list";
 import UploadIcon from "~icons/ant-design/upload-outlined";
-import { AppHeader } from "../components/AppHeader";
-import { ScrollToTop } from "../components/ScrollToTop";
+import { AppHeader } from "../components/AppHeader.tsx";
+import { ScrollToTop } from "../components/ScrollToTop.tsx";
+
 export function RootLayout() {
-  const [opened, { toggle }] = useDisclosure();
+  const [opened, { toggle, close }] = useDisclosure();
+
   return (
-    <AppShell
-      header={{ height: 80 }}
-      navbar={{ width: 449, breakpoint: "sm", collapsed: { mobile: !opened, desktop: !opened } }}
-    >
+    <AppShell header={{ height: 80 }}>
       <AppShell.Header>
         <AppHeader opened={opened} onToggle={toggle} />
       </AppShell.Header>
 
-      <AppShell.Navbar>
+      <Drawer
+        opened={opened}
+        onClose={close}
+        size={360}
+        withCloseButton={false}
+        zIndex={99}
+        styles={{ body: { paddingTop: 80 } }}
+      >
         <NavLink
           component={Link}
           to="/"
           label="ホーム画面に移動する"
           leftSection={<HomeIcon className="size-6" />}
+          onClick={close}
         />
         <NavLink
           component={Link}
           to="/bookmark"
           label="ブックマークしたスライド一覧を見る"
           leftSection={<BookmarkListIcon className="size-6" />}
+          onClick={close}
         />
         <NavLink
           component={Link}
           to="/upload"
           label="スライドをアップロードする"
           leftSection={<UploadIcon className="size-6" />}
+          onClick={close}
         />
-      </AppShell.Navbar>
+      </Drawer>
 
       <AppShell.Main>
         <Outlet />

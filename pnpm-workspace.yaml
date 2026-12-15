@@ -6,6 +6,7 @@ packages:
 catalogMode: prefer
 
 catalog:
+  "@aws-sdk/client-s3": ^3.1189.0
   "@hono/node-server": ^2.1.11
   "@hono/zod-openapi": ^1.6.3
   "@iconify-json/akar-icons": ^1.2.7
