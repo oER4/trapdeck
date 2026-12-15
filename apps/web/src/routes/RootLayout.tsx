@@ -1,4 +1,4 @@
-import { AppShell, Drawer, NavLink } from "@mantine/core"; // ← Drawer を足す
+import { AppShell, Drawer, NavLink } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { Link, Outlet } from "react-router";
 import HomeIcon from "~icons/akar-icons/home-alt1";
