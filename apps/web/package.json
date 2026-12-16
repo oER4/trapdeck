@@ -42,6 +42,7 @@
     "typescript": "~7.0.2",
     "unplugin-icons": "catalog:",
     "vite": "catalog:",
+    "vite-plugin-static-copy": "catalog:",
     "vite-plus": "catalog:"
   }
 }

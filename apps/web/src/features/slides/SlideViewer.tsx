@@ -11,7 +11,11 @@ import "../../lib/pdf.ts";
 type Props = {
   fileUrl: string;
 };
-
+const pdfOptions = {
+  cMapUrl: "/cmaps/",
+  cMapPacked: true,
+  standardFontDataUrl: "/standard_fonts/",
+};
 export function SlideViewer({ fileUrl }: Props) {
   const [page, setPage] = useState(1);
   const [shownPage, setShownPage] = useState(1);
@@ -87,7 +91,11 @@ export function SlideViewer({ fileUrl }: Props) {
         className={fullscreen ? "relative" : "relative mx-auto max-w-[1080px]"}
         style={fullscreen ? { width: pageWidth } : undefined}
       >
-        <Document file={fileUrl} onLoadSuccess={({ numPages }) => setNumPages(numPages)}>
+        <Document
+          file={fileUrl}
+          options={pdfOptions}
+          onLoadSuccess={({ numPages }) => setNumPages(numPages)}
+        >
           {pageWidth > 0 &&
             (page === shownPage ? [shownPage] : [shownPage, page]).map((n) => (
               <div key={n} className={n === shownPage ? undefined : "absolute inset-0 opacity-0"}>

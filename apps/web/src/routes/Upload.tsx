@@ -26,7 +26,6 @@ export function Upload() {
     const f = files[0];
     setFile(f);
     setFileError(null);
-    // タイトルが空なら、ファイル名（.pdf を除く）を仮のタイトルに入れる
     if (!title) setTitle(f.name.replace(/\.pdf$/i, "").slice(0, 25));
   };
 
