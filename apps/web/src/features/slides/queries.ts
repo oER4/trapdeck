@@ -1,4 +1,4 @@
-import { useInfiniteQuery, keepPreviousData } from "@tanstack/react-query";
+import { useInfiniteQuery, keepPreviousData, useQuery } from "@tanstack/react-query";
 import { client } from "api";
 
 type ListParams = {
@@ -21,3 +21,16 @@ export const useSlideList = (params: ListParams) =>
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
+
+export function useSlide(id: string) {
+  return useQuery({
+    queryKey: ["slides", "detail", id],
+    queryFn: async () => {
+      const { data, error } = await client.GET("/slides/{slideId}", {
+        params: { path: { slideId: id } },
+      });
+      if (error) throw error;
+      return data;
+    },
+  });
+}

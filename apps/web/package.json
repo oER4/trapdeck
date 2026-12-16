@@ -15,8 +15,10 @@
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-virtual": "catalog:",
     "api": "catalog:",
+    "pdfjs-dist": "catalog:",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-pdf": "catalog:",
     "react-router": "catalog:"
   },
   "devDependencies": {

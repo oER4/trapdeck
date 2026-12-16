@@ -25,7 +25,9 @@ catalog:
   hono: ^4.13.23
   openapi-fetch: ^0.17.0
   openapi-typescript: ^7.13.0
+  pdfjs-dist: ^6.5.438
   prisma: 7.10.1
+  react-pdf: ^11.1.0
   react-router: ^8.5.4
   typescript: ^7.0.2
   ulid: ^3.0.2
