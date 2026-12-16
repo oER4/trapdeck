@@ -18,7 +18,9 @@ export function Slide() {
         </Title>
         <SlideViewer fileUrl={data.fileUrl} />
       </div>
-      <SlideInfo slide={data} />
+      <div className="mx-auto max-w-[1280px] px-6 py-8">
+        <SlideInfo slide={data} />
+      </div>
     </>
   );
 }

@@ -43,7 +43,7 @@ export function SlideInfo({ slide }: Props) {
   };
   return (
     <div>
-      <Group gap="xs">
+      <Group gap="xs" wrap="nowrap">
         {editing === "title" ? (
           <>
             <TextInput
@@ -51,6 +51,8 @@ export function SlideInfo({ slide }: Props) {
               onChange={(e) => setDraft(e.currentTarget.value)}
               maxLength={25}
               error={update.error?.message}
+              size="lg"
+              className="flex-1"
             />
             <ActionIcon
               variant="subtle"
