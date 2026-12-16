@@ -1,4 +1,10 @@
-import { useInfiniteQuery, keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { client } from "api";
 
 type ListParams = {
@@ -34,3 +40,37 @@ export function useSlide(id: string) {
     },
   });
 }
+
+export const useUpdateSlide = (slideId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: { title?: string; description?: string; tags?: string[] }) => {
+      const { data, error } = await client.PATCH("/slides/{slideId}", {
+        params: { path: { slideId } },
+        body,
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(["slides", "detail", slideId], data);
+      return queryClient.invalidateQueries({ queryKey: ["slides", "list"] });
+    },
+  });
+};
+export const useDeleteSlide = (slideId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error } = await client.DELETE("/slides/{slideId}", {
+        params: { path: { slideId } },
+      });
+      if (error) throw error;
+    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["slides"], refetchType: "none" }),
+        queryClient.invalidateQueries({ queryKey: ["bookmarks"], refetchType: "none" }),
+      ]),
+  });
+};
