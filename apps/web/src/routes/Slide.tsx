@@ -6,14 +6,16 @@ import { ErrorView } from "../components/ErrorView";
 import { SlideViewer } from "../features/slides/SlideViewer";
 import { SlideInfo } from "../features/slides/SlideInfo";
 import { CommentSection } from "../features/comments/CommentSection.tsx";
-
+import { NotFound } from "../components/NotFound.tsx";
 export function Slide() {
   const { id } = useParams();
   const { data, isPending, error, refetch } = useSlide(id!);
   const { data: me } = useMe();
   if (isPending) return <Skeleton height={600} />;
-  if (error) return <ErrorView onRetry={() => refetch()} />;
-
+  if (error) {
+    if ("code" in error && error.code === "SLIDE_NOT_FOUND") return <NotFound />;
+    return <ErrorView onRetry={() => refetch()} />;
+  }
   return (
     <>
       <div className="bg-surface-sunken py-8">
