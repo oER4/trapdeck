@@ -32,3 +32,4 @@ export async function checkTagConflicts(names: string[]) {
     if (hit && hit.name !== name) throw new TagConflictError(name, hit.name);
   }
 }
+export const deleteOrphanTags = () => db.tag.deleteMany({ where: { slides: { none: {} } } });

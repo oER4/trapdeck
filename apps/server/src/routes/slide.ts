@@ -4,6 +4,7 @@ import { db } from "../lib/db.ts";
 import { escapeLike } from "../lib/like.ts";
 import { createRouter } from "../lib/router.ts";
 import { bucket, s3 } from "../lib/s3.ts";
+import { deleteOrphanTags } from "../lib/tags.ts";
 import { detailSelect, listSlidePage, toSlideDetail } from "../lib/slide.ts";
 import { ErrorSchema, SlideDetailSchema, SlideListSchema, UlidSchema } from "../schema.ts";
 import {
@@ -176,6 +177,52 @@ const createSlide = createRoute({
     },
   },
 });
+
+const updateSlide = createRoute({
+  method: "patch",
+  path: "/slides/{slideId}",
+  operationId: "updateSlide",
+  summary: "スライドの更新",
+  tags: ["slides"],
+  request: {
+    params: z.object({ slideId: z.string() }),
+    body: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: z.object({
+            title: z.string().trim().min(1).max(25).optional(),
+            description: z.string().max(4000).optional(),
+            tags: z.array(z.string().trim().min(1).max(64)).max(10).optional(),
+          }),
+        },
+      },
+    },
+  },
+  responses: {
+    200: {
+      description: "スライドの詳細情報",
+      content: { "application/json": { schema: SlideDetailSchema } },
+    },
+    400: {
+      description: "不正なスライド",
+      content: { "application/json": { schema: ErrorSchema } },
+    },
+    401: {
+      description: "user無し",
+      content: { "application/json": { schema: ErrorSchema } },
+    },
+    403: {
+      description: "不正なuser",
+      content: { "application/json": { schema: ErrorSchema } },
+    },
+    404: {
+      description: "スライドが存在しない",
+      content: { "application/json": { schema: ErrorSchema } },
+    },
+  },
+});
+
 const slideNotFound = { code: "SLIDE_NOT_FOUND" as const, message: "スライドが見つかりません" };
 
 export const slideRoutes = createRouter()
@@ -350,4 +397,51 @@ export const slideRoutes = createRouter()
 
     const row = await db.slide.findUniqueOrThrow({ where: { id }, select: detailSelect(me) });
     return c.json(toSlideDetail(row), 201);
+  })
+  .openapi(updateSlide, async (c) => {
+    const { slideId } = c.req.valid("param");
+    const { title, description, tags: rawTags } = c.req.valid("json");
+    const me = c.get("username");
+    if (!UlidSchema.safeParse(slideId).success) return c.json(slideNotFound, 404);
+
+    const slide = await db.slide.findUnique({
+      where: { id: slideId },
+      select: { uploadedBy: true },
+    });
+    if (!slide) return c.json(slideNotFound, 404);
+    if (slide.uploadedBy !== me)
+      return c.json({ code: "FORBIDDEN" as const, message: "自分のスライドだけ編集できます" }, 403);
+
+    const tags = rawTags && normalizeTags(rawTags);
+    if (tags) {
+      try {
+        await checkTagConflicts(tags);
+      } catch (e) {
+        if (e instanceof TagConflictError)
+          return c.json({ code: "TAG_CASE_CONFLICT" as const, message: e.message }, 400);
+        throw e;
+      }
+    }
+    await db.slide.update({
+      where: { id: slideId },
+      data: {
+        title,
+        description,
+        ...(tags && {
+          tags: {
+            deleteMany: {},
+            create: tags.map((name, position) => ({
+              position,
+              tag: { connectOrCreate: { where: { name }, create: { name } } },
+            })),
+          },
+        }),
+      },
+    });
+    if (tags) await deleteOrphanTags();
+    const row = await db.slide.findUniqueOrThrow({
+      where: { id: slideId },
+      select: detailSelect(me),
+    });
+    return c.json(toSlideDetail(row), 200);
   });
