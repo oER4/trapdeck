@@ -102,15 +102,19 @@ export function SlideViewer({ fileUrl }: Props) {
           className="absolute inset-y-0 right-0 w-1/2 cursor-pointer focus:outline-none"
           onClick={next}
         />
-
         {numPages > 0 && (
           <div
             className="absolute bottom-0 left-0 h-1 bg-accent"
             style={{ width: `${(page / numPages) * 100}%` }}
           />
         )}
+        {fullscreen && (
+          <div className="absolute inset-x-0 bottom-3 flex justify-center opacity-0 transition-opacity hover:opacity-100">
+            <div className="rounded-md bg-black/60 px-2 py-1">{controls}</div>
+          </div>
+        )}
       </div>
-      {controls}
+      {!fullscreen && controls}
     </div>
   );
 }
