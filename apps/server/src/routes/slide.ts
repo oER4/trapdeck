@@ -6,8 +6,20 @@ import { createRouter } from "../lib/router.ts";
 import { bucket, s3 } from "../lib/s3.ts";
 import { detailSelect, listSlidePage, toSlideDetail } from "../lib/slide.ts";
 import { ErrorSchema, SlideDetailSchema, SlideListSchema, UlidSchema } from "../schema.ts";
-import { GetObjectCommand, NoSuchKey } from "@aws-sdk/client-s3";
-
+import {
+  DeleteObjectsCommand,
+  GetObjectCommand,
+  NoSuchKey,
+  PutObjectCommand,
+} from "@aws-sdk/client-s3";
+import { bodyLimit } from "hono/body-limit";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { ulid } from "ulid";
+import { inspectPdf, PdfError, renderThumbnail } from "../lib/pdf.ts";
+import { checkTagConflicts, normalizeTags, TagConflictError } from "../lib/tags.ts";
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
 const getSlide = createRoute({
   method: "get",
   path: "/slides/{slideId}",
@@ -113,6 +125,57 @@ const getSlideThumbnail = createRoute({
   },
 });
 
+const createSlide = createRoute({
+  method: "post",
+  path: "/slides",
+  operationId: "createSlide",
+  summary: "スライドをアップロード",
+
+  middleware: [
+    bodyLimit({
+      maxSize: MAX_FILE_SIZE + 1024 * 1024,
+      onError: (c) =>
+        c.json({ code: "FILE_TOO_LARGE" as const, message: "ファイルは 50MB までです" }, 413),
+    }),
+  ] as const,
+  tags: ["slides"],
+  request: {
+    body: {
+      required: true,
+      content: {
+        "multipart/form-data": {
+          schema: z.object({
+            file: z.instanceof(File).openapi({ type: "string", format: "binary" }),
+            title: z.string().trim().min(1).max(25),
+            description: z.string().min(0).max(4000).default(""),
+            tags: z.preprocess(
+              (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]),
+              z.array(z.string().trim().min(1).max(64)).max(10),
+            ),
+          }),
+        },
+      },
+    },
+  },
+  responses: {
+    201: {
+      description: "スライドの詳細",
+      content: { "application/json": { schema: SlideDetailSchema } },
+    },
+    400: {
+      description: "不正なスライド",
+      content: { "application/json": { schema: ErrorSchema } },
+    },
+    401: {
+      description: "user無し",
+      content: { "application/json": { schema: ErrorSchema } },
+    },
+    413: {
+      description: "スライドが50MB超えた場合",
+      content: { "application/json": { schema: ErrorSchema } },
+    },
+  },
+});
 const slideNotFound = { code: "SLIDE_NOT_FOUND" as const, message: "スライドが見つかりません" };
 
 export const slideRoutes = createRouter()
@@ -154,9 +217,13 @@ export const slideRoutes = createRouter()
     });
     if (!slide) return c.json(slideNotFound, 404);
 
-    const obj = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: slide.fileKey }));
-    if (!obj.Body) return c.json(slideNotFound, 404);
-
+    const obj = await s3
+      .send(new GetObjectCommand({ Bucket: bucket, Key: slide.fileKey }))
+      .catch((e) => {
+        if (e instanceof NoSuchKey) return null;
+        throw e;
+      });
+    if (!obj?.Body) return c.json(slideNotFound, 404);
     return c.body(obj.Body.transformToWebStream(), 200, {
       "Content-Type": "application/pdf",
       "Content-Length": String(obj.ContentLength),
@@ -187,4 +254,100 @@ export const slideRoutes = createRouter()
       "Content-Length": String(obj?.ContentLength),
       "Cache-Control": "private, max-age=31536000, immutable",
     });
+  })
+  .openapi(createSlide, async (c) => {
+    const me = c.get("username");
+    const { file, title, description, tags: rawTags } = c.req.valid("form");
+
+    if (file.size > MAX_FILE_SIZE)
+      return c.json({ code: "FILE_TOO_LARGE" as const, message: "ファイルは 50MB までです" }, 413);
+    const bytes = Buffer.from(await file.arrayBuffer());
+    if (!bytes.subarray(0, 5).equals(Buffer.from("%PDF-")))
+      return c.json(
+        { code: "INVALID_FILE_TYPE" as const, message: "PDF ファイルを選んでください" },
+        400,
+      );
+
+    const tags = normalizeTags(rawTags);
+    try {
+      await checkTagConflicts(tags);
+    } catch (e) {
+      if (e instanceof TagConflictError)
+        return c.json({ code: "TAG_CASE_CONFLICT" as const, message: e.message }, 400);
+      throw e;
+    }
+
+    const dir = await mkdtemp(join(tmpdir(), "trapdeck-"));
+    let pages: number;
+    let thumbnail: Buffer;
+    try {
+      const pdfPath = join(dir, "slide.pdf");
+      await writeFile(pdfPath, bytes);
+      ({ pages } = await inspectPdf(pdfPath));
+      thumbnail = await renderThumbnail(pdfPath, dir);
+    } catch (e) {
+      if (e instanceof PdfError) {
+        const message =
+          e.code === "ENCRYPTED_PDF"
+            ? "パスワード付きの PDF はアップロードできません"
+            : "PDF として読み込めませんでした";
+        return c.json({ code: e.code, message }, 400);
+      }
+      throw e;
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+
+    const id = ulid();
+    const fileKey = `slides/${id}.pdf`;
+    const thumbnailKey = `slides/${id}.png`;
+    await s3.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: fileKey,
+        Body: bytes,
+        ContentType: "application/pdf",
+      }),
+    );
+    await s3.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: thumbnailKey,
+        Body: thumbnail,
+        ContentType: "image/png",
+      }),
+    );
+
+    try {
+      await db.slide.create({
+        data: {
+          id,
+          title,
+          description,
+          uploadedBy: me,
+          pageCount: pages,
+          originalFileName: file.name.slice(0, 255),
+          fileKey,
+          fileSize: file.size,
+          thumbnailKey,
+          tags: {
+            create: tags.map((name, position) => ({
+              position,
+              tag: { connectOrCreate: { where: { name }, create: { name } } },
+            })),
+          },
+        },
+      });
+    } catch (e) {
+      await s3.send(
+        new DeleteObjectsCommand({
+          Bucket: bucket,
+          Delete: { Objects: [{ Key: fileKey }, { Key: thumbnailKey }] },
+        }),
+      );
+      throw e;
+    }
+
+    const row = await db.slide.findUniqueOrThrow({ where: { id }, select: detailSelect(me) });
+    return c.json(toSlideDetail(row), 201);
   });
