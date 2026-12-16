@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          cache: true
+          run-install: true
+      - name: Prisma のクライアントを作る
+        run: cd apps/server && ./node_modules/.bin/prisma generate
+      - run: vp check
+
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11.8
+        ports: ["3307:3306"]
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: trapdeck
+          MARIADB_USER: trapdeck
+          MARIADB_PASSWORD: trapdeck
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: poppler を入れる
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: MinIO を起動する
+        run: |
+          docker run -d --name minio -p 9100:9000 \
+            -e MINIO_ROOT_USER=trapdeck -e MINIO_ROOT_PASSWORD=trapdeck \
+            minio/minio server /data
+          for i in $(seq 30); do curl -sf http://localhost:9100/minio/health/live && break; sleep 1; done
+      - uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          cache: true
+          run-install: true
+      - name: Prisma のクライアントを作る
+        run: cd apps/server && ./node_modules/.bin/prisma generate
+      - run: vp run --filter server test
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          cache: true
+          run-install: true
+      - run: vp run --filter web build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+  deploy:
+    needs: [check, test, build, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+      - name: CI を通ったコミットを deploy ブランチに送る
+        run: git push origin ${{ github.sha }}:refs/heads/deploy
