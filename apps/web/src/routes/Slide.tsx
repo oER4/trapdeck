@@ -3,7 +3,7 @@ import { Skeleton, Title } from "@mantine/core";
 import { useSlide } from "../features/slides/queries";
 import { ErrorView } from "../components/ErrorView";
 import { SlideViewer } from "../features/slides/SlideViewer";
-
+import { SlideInfo } from "../features/slides/SlideInfo";
 export function Slide() {
   const { id } = useParams();
   const { data, isPending, error, refetch } = useSlide(id!);
@@ -16,6 +16,7 @@ export function Slide() {
         {data.title}
       </Title>
       <SlideViewer fileUrl={data.fileUrl} />
+      <SlideInfo slide={data} />
     </div>
   );
 }
