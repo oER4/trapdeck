@@ -14,3 +14,4 @@
 
 /* ブランドカラーと Semantic トークン */
 @import "./tokens.css";
+@import "@mantine/dropzone/styles.layer.css";

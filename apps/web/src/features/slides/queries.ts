@@ -12,7 +12,12 @@ type ListParams = {
   tag?: string;
   uploadedBy?: string;
 };
-
+type CreateSlideInput = {
+  file: File;
+  title: string;
+  description: string;
+  tags: string[];
+};
 export const useSlideList = (params: ListParams) =>
   useInfiniteQuery({
     queryKey: ["slides", "list", params],
@@ -71,6 +76,29 @@ export const useDeleteSlide = (slideId: string) => {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ["slides"], refetchType: "none" }),
         queryClient.invalidateQueries({ queryKey: ["bookmarks"], refetchType: "none" }),
+      ]),
+  });
+};
+export const useCreateSlide = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ file, title, description, tags }: CreateSlideInput) => {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("title", title);
+      form.append("description", description);
+      for (const tag of tags) form.append("tags", tag);
+      const { data, error } = await client.POST("/slides", {
+        body: form as never,
+        bodySerializer: (body) => body as unknown as FormData,
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["slides"] }),
+        queryClient.invalidateQueries({ queryKey: ["tags"] }),
       ]),
   });
 };

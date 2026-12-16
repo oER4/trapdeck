@@ -1,0 +1,118 @@
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { Alert, Button, Stack, TagsInput, Text, Textarea, TextInput, Title } from "@mantine/core";
+import { Dropzone, PDF_MIME_TYPE } from "@mantine/dropzone";
+import { useDebouncedValue } from "@mantine/hooks";
+import UploadIcon from "~icons/ant-design/upload-outlined";
+import { useCreateSlide } from "../features/slides/queries.ts";
+import { useTagSuggestions } from "../features/tags/queries.ts";
+
+const MAX_SIZE = 50 * 1024 * 1024;
+
+export function Upload() {
+  const [file, setFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch] = useDebouncedValue(search, 200);
+
+  const suggestions = useTagSuggestions(debouncedSearch);
+  const create = useCreateSlide();
+  const navigate = useNavigate();
+
+  const onDrop = (files: File[]) => {
+    const f = files[0];
+    setFile(f);
+    setFileError(null);
+    // タイトルが空なら、ファイル名（.pdf を除く）を仮のタイトルに入れる
+    if (!title) setTitle(f.name.replace(/\.pdf$/i, "").slice(0, 25));
+  };
+
+  const submit = () => {
+    if (!file || !title.trim()) return;
+    create.mutate(
+      { file, title: title.trim(), description, tags },
+      { onSuccess: (slide) => navigate(`/slide/${slide.id}`) },
+    );
+  };
+
+  return (
+    <Stack gap="lg" className="mx-auto max-w-[1080px] px-6 py-8">
+      <Title order={1}>スライドのアップロード</Title>
+
+      <Dropzone
+        onDrop={onDrop}
+        onReject={() => setFileError("50MB までの PDF を1つ選んでください")}
+        accept={PDF_MIME_TYPE}
+        maxSize={MAX_SIZE}
+        maxFiles={1}
+        multiple={false}
+      >
+        <Stack align="center" gap="xs" className="py-10 text-center">
+          <UploadIcon className="size-12 text-fg-muted" />
+          {file ? (
+            <Text fw={700}>{file.name}</Text>
+          ) : (
+            <Text>ここに PDF をドラッグするか、クリックして選んでください</Text>
+          )}
+          <Text size="sm" className="text-fg-muted">
+            PDF のみ・50MB まで
+          </Text>
+        </Stack>
+      </Dropzone>
+      {fileError && (
+        <Text size="sm" className="text-danger">
+          {fileError}
+        </Text>
+      )}
+
+      <TextInput
+        label="タイトル"
+        required
+        maxLength={25}
+        value={title}
+        onChange={(e) => setTitle(e.currentTarget.value)}
+        description={`${title.length} / 25`}
+      />
+
+      <Textarea
+        label="スライドの説明"
+        autosize
+        minRows={4}
+        maxLength={4000}
+        value={description}
+        onChange={(e) => setDescription(e.currentTarget.value)}
+      />
+
+      <TagsInput
+        label="タグの追加"
+        description="Enter で確定。10 個まで"
+        value={tags}
+        onChange={setTags}
+        searchValue={search}
+        onSearchChange={setSearch}
+        data={suggestions.data?.items.map((t) => t.name) ?? []}
+        maxTags={10}
+        clearable
+      />
+
+      {create.error && (
+        <Alert color="danger" title="アップロードできませんでした">
+          {create.error.message}
+        </Alert>
+      )}
+
+      <Button
+        size="lg"
+        onClick={submit}
+        loading={create.isPending}
+        disabled={!file || !title.trim()}
+        className="self-center"
+      >
+        アップロード
+      </Button>
+    </Stack>
+  );
+}

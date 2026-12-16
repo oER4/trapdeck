@@ -7,6 +7,7 @@ import { Deck } from "./routes/Decks.tsx";
 import { Bookmark } from "./routes/Bookmark.tsx";
 import { Slide } from "./routes/Slide.tsx";
 import { NotFound } from "./components/NotFound.tsx";
+import { Upload } from "./routes/Upload.tsx";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -18,6 +19,7 @@ const router = createBrowserRouter([
       { path: "bookmark", element: <Bookmark /> },
       { path: "slide/:id", Component: Slide },
       { path: "*", Component: NotFound },
+      { path: "upload", Component: Upload },
     ],
   },
 ]);
