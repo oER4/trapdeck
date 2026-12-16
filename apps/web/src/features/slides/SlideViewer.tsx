@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { Document, Page } from "react-pdf";
 import { ActionIcon } from "@mantine/core";
-import { useElementSize, useFullscreenElement } from "@mantine/hooks";
+import { useElementSize, useFullscreenElement, useViewportSize } from "@mantine/hooks";
 import FullscreenIcon from "~icons/bi/fullscreen";
 import FullscreenExitIcon from "~icons/bi/fullscreen-exit";
-
 import "../../lib/pdf.ts";
 
 type Props = {
@@ -17,7 +16,9 @@ export function SlideViewer({ fileUrl }: Props) {
   const [numPages, setNumPages] = useState(0);
   const { ref, width } = useElementSize();
   const { ref: fsRef, toggle, fullscreen } = useFullscreenElement();
-
+  const { width: vw, height: vh } = useViewportSize();
+  const [ratio, setRatio] = useState(16 / 9);
+  const pageWidth = fullscreen ? Math.min(vw, vh * ratio) : width;
   const prev = () => setPage((p) => Math.max(1, p - 1));
   const next = () => setPage((p) => Math.min(numPages, p + 1));
 
@@ -33,23 +34,31 @@ export function SlideViewer({ fileUrl }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [numPages]);
   return (
-    <div ref={fsRef}>
-      <div ref={ref} className="relative">
+    <div
+      ref={fsRef}
+      className={fullscreen ? "flex h-screen flex-col items-center justify-center bg-black" : ""}
+    >
+      <div
+        ref={ref}
+        className={fullscreen ? "relative" : "relative mx-auto max-w-[1080px]"}
+        style={fullscreen ? { width: pageWidth } : undefined}
+      >
         <Document file={fileUrl} onLoadSuccess={({ numPages }) => setNumPages(numPages)}>
-          {width > 0 && (
+          {pageWidth > 0 && (
             <>
               <Page
                 key={shownPage}
                 pageNumber={shownPage}
-                width={width}
+                width={pageWidth}
                 renderTextLayer={false}
                 renderAnnotationLayer={false}
+                onLoadSuccess={(p) => setRatio(p.originalWidth / p.originalHeight)}
               />
               {page !== shownPage && (
                 <Page
                   key={page}
                   pageNumber={page}
-                  width={width}
+                  width={pageWidth}
                   renderTextLayer={false}
                   renderAnnotationLayer={false}
                   className="absolute inset-0 opacity-0"
