@@ -11,12 +11,14 @@ export function Slide() {
   if (error) return <ErrorView onRetry={() => refetch()} />;
 
   return (
-    <div className="bg-surface-sunken py-8">
-      <Title order={2} ta="center" mb="lg">
-        {data.title}
-      </Title>
-      <SlideViewer fileUrl={data.fileUrl} />
+    <>
+      <div className="bg-surface-sunken py-8">
+        <Title order={2} ta="center" mb="lg">
+          {data.title}
+        </Title>
+        <SlideViewer fileUrl={data.fileUrl} />
+      </div>
       <SlideInfo slide={data} />
-    </div>
+    </>
   );
 }
