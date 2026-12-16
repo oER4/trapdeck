@@ -1,21 +1,12 @@
 import type { components } from "api";
-import {
-  Title,
-  Badge,
-  Group,
-  Text,
-  Avatar,
-  ActionIcon,
-  Button,
-  Modal,
-  TextInput,
-} from "@mantine/core";
+import { Title, Group, Text, Avatar, ActionIcon, Button, Modal, TextInput } from "@mantine/core";
 import { Link, useNavigate } from "react-router";
 import { useDisclosure } from "@mantine/hooks";
 import { BookmarkButton } from "../bookmarks/BookmarkButton";
 import { LikeButton } from "../likes/LikeButton";
 import { useMe } from "../auth/queries.ts";
 import { useDeleteSlide, useUpdateSlide } from "./queries.ts";
+import { TagList } from "../tags/TagList.tsx";
 import TrashIcon from "~icons/bi/trash";
 import { useState } from "react";
 import EditIcon from "~icons/bi/pencil";
@@ -93,19 +84,7 @@ export function SlideInfo({ slide }: Props) {
           </>
         )}
       </Group>
-      <Group gap={6} mt="sm">
-        {slide.tags.map((name) => (
-          <Badge
-            key={name}
-            component={Link}
-            to={`/tags/${encodeURIComponent(name)}`}
-            variant="light"
-            tt="none"
-          >
-            {name}
-          </Badge>
-        ))}
-      </Group>
+      <TagList tags={slide.tags} className="mt-3" />
       <Text mt="md" className="whitespace-pre-wrap">
         {slide.description}
       </Text>

@@ -1,17 +1,13 @@
-import { Badge, Button, Card, Group, Image, Text } from "@mantine/core";
+import { Button, Card, Group, Image, Text } from "@mantine/core";
 import { Link } from "react-router";
 import type { components } from "api";
 import { LikeButton } from "../likes/LikeButton.tsx";
 import { BookmarkButton } from "../bookmarks/BookmarkButton.tsx";
+import { TagList } from "../tags/TagList.tsx";
 type SlideSummary = components["schemas"]["SlideSummary"];
 type Props = { slide: SlideSummary };
 
-const MAX_TAGS = 3;
-
 export function SlideCard({ slide }: Props) {
-  const shown = slide.tags.slice(0, MAX_TAGS);
-  const rest = slide.tags.length - MAX_TAGS;
-
   return (
     <Card withBorder>
       <Card.Section>
@@ -32,20 +28,7 @@ export function SlideCard({ slide }: Props) {
         </Group>
       </Group>
 
-      <Group gap={6} mt="sm" wrap="nowrap" className="overflow-hidden">
-        {shown.map((name) => (
-          <Badge
-            key={name}
-            component={Link}
-            to={`/tags/${encodeURIComponent(name)}`}
-            variant="light"
-            tt="none"
-          >
-            {name}
-          </Badge>
-        ))}
-        {rest > 0 && <Badge variant="outline">+{rest}</Badge>}
-      </Group>
+      <TagList tags={slide.tags} max={3} className="mt-3" />
 
       <Button component={Link} to={`/slide/${slide.id}`} mt="sm">
         スライドを見る
