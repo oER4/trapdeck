@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vpx --watch src/main.ts",
     "gen:openapi": "vpx scripts/gen-openapi.ts",
-    "seed": "vpx scripts/seed.ts"
+    "seed": "vpx scripts/seed.ts",
+    "test": "vp test"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "catalog:",

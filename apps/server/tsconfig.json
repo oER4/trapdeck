@@ -11,5 +11,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["src", "scripts", "../../packages/api/src/index.ts"]
+  "include": ["src", "scripts", "test", "vite.config.ts", "../../packages/api/src/index.ts"]
 }
