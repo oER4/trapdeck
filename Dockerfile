@@ -4,7 +4,7 @@ COPY --chown=vp:vp . .
 RUN vp install --frozen-lockfile
 RUN vp run --filter web build
 RUN cd apps/server && ./node_modules/.bin/prisma generate
-RUN cp "$(vp env witch node)" /tmp/node
+RUN cp "$(vp env which node | head -n1)" /tmp/node
 
 FROM ghcr.io/voidzero-dev/vite-plus:1.8.0 AS deps
 WORKDIR /app
@@ -21,8 +21,8 @@ RUN apt-get update \
 COPY --from=build /tmp/node /usr/local/bin/node
 WORKDIR /app
 COPY --from=deps /app/node_modules /app/node_modules
-COPY --from=deps /apps/server/node_modules /apps/server/node_modules
 COPY --from=build /app/apps/server /app/apps/server
+COPY --from=deps /app/apps/server/node_modules /app/apps/server/node_modules
 COPY --from=build /app/apps/web/dist /app/apps/web/dist
 ENV NODE_ENV=production
 WORKDIR /app/apps/server
