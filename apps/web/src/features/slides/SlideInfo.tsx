@@ -1,5 +1,15 @@
 import type { components } from "api";
-import { Title, Group, Text, Avatar, ActionIcon, Button, Modal, TextInput } from "@mantine/core";
+import {
+  Title,
+  Group,
+  Text,
+  Avatar,
+  ActionIcon,
+  Button,
+  Modal,
+  TextInput,
+  Textarea,
+} from "@mantine/core";
 import { Link, useNavigate } from "react-router";
 import { useDisclosure } from "@mantine/hooks";
 import { BookmarkButton } from "../bookmarks/BookmarkButton";
@@ -85,9 +95,52 @@ export function SlideInfo({ slide }: Props) {
         )}
       </Group>
       <TagList tags={slide.tags} className="mt-3" />
-      <Text mt="md" className="whitespace-pre-wrap">
-        {slide.description}
-      </Text>
+      <Group gap="xs" wrap="nowrap" align="flex-start" mt="md">
+        {editing === "description" ? (
+          <>
+            <Textarea
+              value={draft}
+              onChange={(e) => setDraft(e.currentTarget.value)}
+              maxLength={4000}
+              autosize
+              minRows={3}
+              error={update.error?.message}
+              className="flex-1"
+            />
+            <ActionIcon
+              variant="subtle"
+              className="text-fg-secondary"
+              onClick={save}
+              loading={update.isPending}
+              aria-label="保存"
+            >
+              <CheckIcon />
+            </ActionIcon>
+            <ActionIcon
+              variant="subtle"
+              className="text-fg-secondary"
+              onClick={() => setEditing(null)}
+              aria-label="キャンセル"
+            >
+              <XIcon />
+            </ActionIcon>
+          </>
+        ) : (
+          <>
+            <Text className="whitespace-pre-wrap">{slide.description}</Text>
+            {isOwner && (
+              <ActionIcon
+                variant="subtle"
+                className="text-fg-secondary"
+                onClick={() => startEdit("description")}
+                aria-label="説明文を編集"
+              >
+                <EditIcon />
+              </ActionIcon>
+            )}
+          </>
+        )}
+      </Group>
       <Group justify="space-between" mt="lg">
         <Link to={`/decks/${slide.uploadedBy}`} className="flex items-center gap-3">
           <Avatar size="lg" src={`https://q.trap.jp/api/v3/public/icon/${slide.uploadedBy}`} />
