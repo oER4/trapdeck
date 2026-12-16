@@ -4,7 +4,12 @@ import { db } from "../lib/db.ts";
 import { escapeLike } from "../lib/like.ts";
 import { createRouter } from "../lib/router.ts";
 import { bucket, s3 } from "../lib/s3.ts";
-import { deleteOrphanTags } from "../lib/tags.ts";
+import {
+  deleteOrphanTags,
+  checkTagConflicts,
+  normalizeTags,
+  TagConflictError,
+} from "../lib/tags.ts";
 import { detailSelect, listSlidePage, toSlideDetail } from "../lib/slide.ts";
 import { ErrorSchema, SlideDetailSchema, SlideListSchema, UlidSchema } from "../schema.ts";
 import {
@@ -19,7 +24,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ulid } from "ulid";
 import { inspectPdf, PdfError, renderThumbnail } from "../lib/pdf.ts";
-import { checkTagConflicts, normalizeTags, TagConflictError } from "../lib/tags.ts";
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 const getSlide = createRoute({
   method: "get",
@@ -207,6 +211,34 @@ const updateSlide = createRoute({
     400: {
       description: "不正なスライド",
       content: { "application/json": { schema: ErrorSchema } },
+    },
+    401: {
+      description: "user無し",
+      content: { "application/json": { schema: ErrorSchema } },
+    },
+    403: {
+      description: "不正なuser",
+      content: { "application/json": { schema: ErrorSchema } },
+    },
+    404: {
+      description: "スライドが存在しない",
+      content: { "application/json": { schema: ErrorSchema } },
+    },
+  },
+});
+
+const deleteSlide = createRoute({
+  method: "delete",
+  path: "/slides/{slideId}",
+  operationId: "deleteSlide",
+  summary: "スライドの削除",
+  tags: ["slides"],
+  request: {
+    params: z.object({ slideId: z.string() }),
+  },
+  responses: {
+    204: {
+      description: "スライドの削除に成功",
     },
     401: {
       description: "user無し",
@@ -444,4 +476,28 @@ export const slideRoutes = createRouter()
       select: detailSelect(me),
     });
     return c.json(toSlideDetail(row), 200);
+  })
+  .openapi(deleteSlide, async (c) => {
+    const { slideId } = c.req.valid("param");
+    const me = c.get("username");
+    if (!UlidSchema.safeParse(slideId).success) return c.json(slideNotFound, 404);
+    const slide = await db.slide.findUnique({
+      where: { id: slideId },
+      select: { uploadedBy: true, fileKey: true, thumbnailKey: true },
+    });
+    if (!slide) return c.json(slideNotFound, 404);
+
+    if (slide.uploadedBy !== me)
+      return c.json({ code: "FORBIDDEN" as const, message: "自分のスライドだけ削除できます" }, 403);
+    await db.slide.delete({ where: { id: slideId } });
+    await deleteOrphanTags();
+    await s3
+      .send(
+        new DeleteObjectsCommand({
+          Bucket: bucket,
+          Delete: { Objects: [{ Key: slide.fileKey }, { Key: slide.thumbnailKey }] },
+        }),
+      )
+      .catch((e) => console.error(e));
+    return c.body(null, 204);
   });
