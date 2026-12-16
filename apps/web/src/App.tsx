@@ -5,6 +5,7 @@ import { Dashboard } from "./routes/Dashboard.tsx";
 import { Tag } from "./routes/Tag.tsx";
 import { Deck } from "./routes/Decks.tsx";
 import { Bookmark } from "./routes/Bookmark.tsx";
+import { Slide } from "./routes/Slide.tsx";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -14,6 +15,7 @@ const router = createBrowserRouter([
       { path: "tags/:tag", element: <Tag /> },
       { path: "decks/:user", element: <Deck /> },
       { path: "bookmark", element: <Bookmark /> },
+      { path: "slide/:id", Component: Slide },
     ],
   },
 ]);
