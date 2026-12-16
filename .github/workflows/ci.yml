@@ -98,5 +98,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - name: CI を通ったコミットを deploy ブランチに送る
         run: git push origin ${{ github.sha }}:refs/heads/deploy
