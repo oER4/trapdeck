@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Document, Page } from "react-pdf";
-import { ActionIcon, Text, Group } from "@mantine/core";
+import { ActionIcon, Group, Text } from "@mantine/core";
 import { useElementSize, useFullscreenElement, useViewportSize } from "@mantine/hooks";
 import FullscreenIcon from "~icons/bi/fullscreen";
 import FullscreenExitIcon from "~icons/bi/fullscreen-exit";
@@ -35,16 +35,28 @@ export function SlideViewer({ fileUrl }: Props) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [numPages]);
+
+  const iconClass = fullscreen
+    ? "text-neutral-50 disabled:bg-transparent disabled:opacity-30"
+    : "text-fg-secondary disabled:bg-transparent disabled:opacity-30";
+
   const controls = (
     <Group gap="xs" justify="center" mt="xs">
-      <ActionIcon variant="subtle" onClick={prev} disabled={page === 1} aria-label="前のページ">
+      <ActionIcon
+        variant="subtle"
+        className={iconClass}
+        onClick={prev}
+        disabled={page === 1}
+        aria-label="前のページ"
+      >
         <ChevronLeftIcon />
       </ActionIcon>
-      <Text size="sm" c="dimmed">
+      <Text size="sm" className={fullscreen ? "text-neutral-200" : "text-fg-muted"}>
         {page} / {numPages}
       </Text>
       <ActionIcon
         variant="subtle"
+        className={iconClass}
         onClick={next}
         disabled={page === numPages}
         aria-label="次のページ"
@@ -53,6 +65,7 @@ export function SlideViewer({ fileUrl }: Props) {
       </ActionIcon>
       <ActionIcon
         variant="subtle"
+        className={iconClass}
         onClick={(e) => {
           e.currentTarget.blur();
           toggle();
@@ -63,6 +76,7 @@ export function SlideViewer({ fileUrl }: Props) {
       </ActionIcon>
     </Group>
   );
+
   return (
     <div
       ref={fsRef}
