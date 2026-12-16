@@ -1,12 +1,16 @@
 import { useParams } from "react-router";
 import { Skeleton, Title } from "@mantine/core";
 import { useSlide } from "../features/slides/queries";
+import { useMe } from "../features/auth/queries.ts";
 import { ErrorView } from "../components/ErrorView";
 import { SlideViewer } from "../features/slides/SlideViewer";
 import { SlideInfo } from "../features/slides/SlideInfo";
+import { CommentSection } from "../features/comments/CommentSection.tsx";
+
 export function Slide() {
   const { id } = useParams();
   const { data, isPending, error, refetch } = useSlide(id!);
+  const { data: me } = useMe();
   if (isPending) return <Skeleton height={600} />;
   if (error) return <ErrorView onRetry={() => refetch()} />;
 
@@ -20,6 +24,7 @@ export function Slide() {
       </div>
       <div className="mx-auto max-w-[1280px] px-6 py-8">
         <SlideInfo slide={data} />
+        <CommentSection slideId={data.id} slideOwner={data.uploadedBy} me={me?.user.username} />
       </div>
     </>
   );
