@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Document, Page } from "react-pdf";
-import { ActionIcon } from "@mantine/core";
+import { ActionIcon, Text, Group } from "@mantine/core";
 import { useElementSize, useFullscreenElement, useViewportSize } from "@mantine/hooks";
 import FullscreenIcon from "~icons/bi/fullscreen";
 import FullscreenExitIcon from "~icons/bi/fullscreen-exit";
+import ChevronLeftIcon from "~icons/akar-icons/chevron-left";
+import ChevronRightIcon from "~icons/akar-icons/chevron-right";
 import "../../lib/pdf.ts";
 
 type Props = {
@@ -33,6 +35,29 @@ export function SlideViewer({ fileUrl }: Props) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [numPages]);
+  const controls = (
+    <Group gap="xs">
+      <ActionIcon variant="subtle" onClick={prev} disabled={page === 1}>
+        <ChevronLeftIcon />
+      </ActionIcon>
+      <Text size="sm" c="dimmed">
+        {page} / {numPages}
+      </Text>
+      <ActionIcon variant="subtle" onClick={next} disabled={page === numPages}>
+        <ChevronRightIcon />
+      </ActionIcon>
+      <ActionIcon
+        variant="subtle"
+        onClick={(e) => {
+          e.currentTarget.blur();
+          toggle();
+        }}
+        aria-label={fullscreen ? "全画面を終了" : "全画面"}
+      >
+        {fullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
+      </ActionIcon>
+    </Group>
+  );
   return (
     <div
       ref={fsRef}
@@ -59,16 +84,7 @@ export function SlideViewer({ fileUrl }: Props) {
             ))}
         </Document>
       </div>
-      <ActionIcon
-        variant="subtle"
-        onClick={(e) => {
-          e.currentTarget.blur();
-          toggle();
-        }}
-        aria-label={fullscreen ? "全画面を終了" : "全画面"}
-      >
-        {fullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
-      </ActionIcon>
+      {controls}
     </div>
   );
 }
