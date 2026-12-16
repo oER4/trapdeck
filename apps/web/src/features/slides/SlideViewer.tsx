@@ -62,7 +62,10 @@ export function SlideViewer({ fileUrl }: Props) {
       </div>
       <ActionIcon
         variant="subtle"
-        onClick={toggle}
+        onClick={(e) => {
+          e.currentTarget.blur();
+          toggle();
+        }}
         aria-label={fullscreen ? "全画面を終了" : "全画面"}
       >
         {fullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
