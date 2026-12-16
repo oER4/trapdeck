@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { Document, Page } from "react-pdf";
-import { Button } from "@mantine/core";
+import { ActionIcon } from "@mantine/core";
 import { useElementSize, useFullscreenElement } from "@mantine/hooks";
+import FullscreenIcon from "~icons/bi/fullscreen";
+import FullscreenExitIcon from "~icons/bi/fullscreen-exit";
+
 import "../../lib/pdf.ts";
 
 type Props = {
@@ -10,6 +13,7 @@ type Props = {
 
 export function SlideViewer({ fileUrl }: Props) {
   const [page, setPage] = useState(1);
+  const [shownPage, setShownPage] = useState(1);
   const [numPages, setNumPages] = useState(0);
   const { ref, width } = useElementSize();
   const { ref: fsRef, toggle, fullscreen } = useFullscreenElement();
@@ -30,21 +34,39 @@ export function SlideViewer({ fileUrl }: Props) {
   }, [numPages]);
   return (
     <div ref={fsRef}>
-      <div ref={ref}>
+      <div ref={ref} className="relative">
         <Document file={fileUrl} onLoadSuccess={({ numPages }) => setNumPages(numPages)}>
           {width > 0 && (
-            <Page
-              pageNumber={page}
-              width={width}
-              renderTextLayer={false}
-              renderAnnotationLayer={false}
-            />
+            <>
+              <Page
+                key={shownPage}
+                pageNumber={shownPage}
+                width={width}
+                renderTextLayer={false}
+                renderAnnotationLayer={false}
+              />
+              {page !== shownPage && (
+                <Page
+                  key={page}
+                  pageNumber={page}
+                  width={width}
+                  renderTextLayer={false}
+                  renderAnnotationLayer={false}
+                  className="absolute inset-0 opacity-0"
+                  onRenderSuccess={() => setShownPage(page)}
+                />
+              )}
+            </>
           )}
         </Document>
       </div>
-      <Button variant="subtle" onClick={toggle}>
-        {fullscreen ? "全画面を終了" : "全画面"}
-      </Button>
+      <ActionIcon
+        variant="subtle"
+        onClick={toggle}
+        aria-label={fullscreen ? "全画面を終了" : "全画面"}
+      >
+        {fullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
+      </ActionIcon>
     </div>
   );
 }
