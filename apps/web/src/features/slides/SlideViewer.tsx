@@ -44,29 +44,19 @@ export function SlideViewer({ fileUrl }: Props) {
         style={fullscreen ? { width: pageWidth } : undefined}
       >
         <Document file={fileUrl} onLoadSuccess={({ numPages }) => setNumPages(numPages)}>
-          {pageWidth > 0 && (
-            <>
-              <Page
-                key={shownPage}
-                pageNumber={shownPage}
-                width={pageWidth}
-                renderTextLayer={false}
-                renderAnnotationLayer={false}
-                onLoadSuccess={(p) => setRatio(p.originalWidth / p.originalHeight)}
-              />
-              {page !== shownPage && (
+          {pageWidth > 0 &&
+            (page === shownPage ? [shownPage] : [shownPage, page]).map((n) => (
+              <div key={n} className={n === shownPage ? undefined : "absolute inset-0 opacity-0"}>
                 <Page
-                  key={page}
-                  pageNumber={page}
+                  pageNumber={n}
                   width={pageWidth}
                   renderTextLayer={false}
                   renderAnnotationLayer={false}
-                  className="absolute inset-0 opacity-0"
-                  onRenderSuccess={() => setShownPage(page)}
+                  onLoadSuccess={(p) => setRatio(p.originalWidth / p.originalHeight)}
+                  onRenderSuccess={() => setShownPage(n)}
                 />
-              )}
-            </>
-          )}
+              </div>
+            ))}
         </Document>
       </div>
       <ActionIcon
