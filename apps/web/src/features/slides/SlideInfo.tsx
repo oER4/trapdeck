@@ -22,6 +22,7 @@ import { useState } from "react";
 import EditIcon from "~icons/bi/pencil";
 import CheckIcon from "~icons/bi/check-lg";
 import XIcon from "~icons/bi/x-lg";
+import PlusIcon from "~icons/akar-icons/circle-plus-fill";
 type SlideDetail = components["schemas"]["SlideDetail"];
 type Props = { slide: SlideDetail };
 export function SlideInfo({ slide }: Props) {
@@ -31,7 +32,7 @@ export function SlideInfo({ slide }: Props) {
   const deleteSlide = useDeleteSlide(slide.id);
   const navigate = useNavigate();
   const update = useUpdateSlide(slide.id);
-  const [editing, setEditing] = useState<"title" | "description" | null>(null);
+  const [editing, setEditing] = useState<"title" | "description" | "tag" | null>(null);
   const [draft, setDraft] = useState("");
 
   const startEdit = (field: "title" | "description") => {
@@ -41,6 +42,11 @@ export function SlideInfo({ slide }: Props) {
   const save = () => {
     if (!editing) return;
     update.mutate({ [editing]: draft }, { onSuccess: () => setEditing(null) });
+  };
+  const addTag = () => {
+    const name = draft.trim();
+    if (!name) return setEditing(null);
+    update.mutate({ tags: [...slide.tags, name] }, { onSuccess: () => setEditing(null) });
   };
   return (
     <div>
@@ -94,7 +100,40 @@ export function SlideInfo({ slide }: Props) {
           </>
         )}
       </Group>
-      <TagList tags={slide.tags} className="mt-3" />
+      <TagList tags={slide.tags} className="mt-3">
+        {isOwner &&
+          (editing === "tag" ? (
+            <TextInput
+              size="xs"
+              autoFocus
+              value={draft}
+              onChange={(e) => setDraft(e.currentTarget.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") addTag();
+                if (e.key === "Escape") setEditing(null);
+              }}
+              onBlur={() => setEditing(null)}
+              maxLength={64}
+              error={update.error?.message}
+              placeholder="タグを追加"
+            />
+          ) : (
+            slide.tags.length < 10 && (
+              <ActionIcon
+                size="sm"
+                variant="subtle"
+                className="text-fg-secondary"
+                onClick={() => {
+                  setDraft("");
+                  setEditing("tag");
+                }}
+                aria-label="タグを追加"
+              >
+                <PlusIcon />
+              </ActionIcon>
+            )
+          ))}
+      </TagList>
       <Group gap="xs" wrap="nowrap" align="flex-start" mt="md">
         {editing === "description" ? (
           <>
