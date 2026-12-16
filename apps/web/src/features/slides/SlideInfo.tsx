@@ -1,28 +1,94 @@
 import type { components } from "api";
-import { Title, Badge, Group, Text, Avatar, ActionIcon, Button, Modal } from "@mantine/core";
+import {
+  Title,
+  Badge,
+  Group,
+  Text,
+  Avatar,
+  ActionIcon,
+  Button,
+  Modal,
+  TextInput,
+} from "@mantine/core";
 import { Link, useNavigate } from "react-router";
 import { useDisclosure } from "@mantine/hooks";
 import { BookmarkButton } from "../bookmarks/BookmarkButton";
 import { LikeButton } from "../likes/LikeButton";
 import { useMe } from "../auth/queries.ts";
-import { useDeleteSlide } from "./queries.ts";
+import { useDeleteSlide, useUpdateSlide } from "./queries.ts";
 import TrashIcon from "~icons/bi/trash";
+import { useState } from "react";
+import EditIcon from "~icons/bi/pencil";
+import CheckIcon from "~icons/bi/check-lg";
+import XIcon from "~icons/bi/x-lg";
 type SlideDetail = components["schemas"]["SlideDetail"];
 type Props = { slide: SlideDetail };
 export function SlideInfo({ slide }: Props) {
   const { data: me } = useMe();
   const isOwner = me?.user.username === slide.uploadedBy;
-  const [opened, { open, close }] = useDisclosure(false); // 確認の Modal の開け閉め
+  const [opened, { open, close }] = useDisclosure(false);
   const deleteSlide = useDeleteSlide(slide.id);
   const navigate = useNavigate();
+  const update = useUpdateSlide(slide.id);
+  const [editing, setEditing] = useState<"title" | "description" | null>(null);
+  const [draft, setDraft] = useState("");
+
+  const startEdit = (field: "title" | "description") => {
+    setDraft(slide[field]);
+    setEditing(field);
+  };
+  const save = () => {
+    if (!editing) return;
+    update.mutate({ [editing]: draft }, { onSuccess: () => setEditing(null) });
+  };
   return (
     <div>
       <Group gap="xs">
-        <Title order={2}>{slide.title}</Title>
-        {isOwner && (
-          <ActionIcon variant="subtle" color="red" onClick={open} aria-label="スライドを削除">
-            <TrashIcon />
-          </ActionIcon>
+        {editing === "title" ? (
+          <>
+            <TextInput
+              value={draft}
+              onChange={(e) => setDraft(e.currentTarget.value)}
+              maxLength={25}
+              error={update.error?.message}
+            />
+            <ActionIcon
+              variant="subtle"
+              className="text-fg-secondary"
+              onClick={save}
+              loading={update.isPending}
+              aria-label="保存"
+            >
+              <CheckIcon />
+            </ActionIcon>
+            <ActionIcon
+              variant="subtle"
+              className="text-fg-secondary"
+              onClick={() => setEditing(null)}
+              aria-label="キャンセル"
+            >
+              <XIcon />
+            </ActionIcon>
+          </>
+        ) : (
+          <>
+            <Title order={2}>{slide.title}</Title>
+            {isOwner && (
+              <>
+                <ActionIcon
+                  variant="subtle"
+                  className="text-fg-secondary"
+                  onClick={() => startEdit("title")}
+                  aria-label="タイトルを編集"
+                >
+                  <EditIcon />
+                </ActionIcon>
+                <ActionIcon variant="subtle" color="red" onClick={open} aria-label="スライドを削除">
+                  <TrashIcon />
+                </ActionIcon>
+              </>
+            )}
+          </>
         )}
       </Group>
       <Group gap={6} mt="sm">
