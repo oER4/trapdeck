@@ -36,14 +36,19 @@ export function SlideViewer({ fileUrl }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [numPages]);
   const controls = (
-    <Group gap="xs">
-      <ActionIcon variant="subtle" onClick={prev} disabled={page === 1}>
+    <Group gap="xs" justify="center" mt="xs">
+      <ActionIcon variant="subtle" onClick={prev} disabled={page === 1} aria-label="前のページ">
         <ChevronLeftIcon />
       </ActionIcon>
       <Text size="sm" c="dimmed">
         {page} / {numPages}
       </Text>
-      <ActionIcon variant="subtle" onClick={next} disabled={page === numPages}>
+      <ActionIcon
+        variant="subtle"
+        onClick={next}
+        disabled={page === numPages}
+        aria-label="次のページ"
+      >
         <ChevronRightIcon />
       </ActionIcon>
       <ActionIcon
@@ -83,6 +88,27 @@ export function SlideViewer({ fileUrl }: Props) {
               </div>
             ))}
         </Document>
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="absolute inset-y-0 left-0 w-1/2 cursor-pointer focus:outline-none"
+          onClick={prev}
+        />
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="absolute inset-y-0 right-0 w-1/2 cursor-pointer focus:outline-none"
+          onClick={next}
+        />
+
+        {numPages > 0 && (
+          <div
+            className="absolute bottom-0 left-0 h-1 bg-accent"
+            style={{ width: `${(page / numPages) * 100}%` }}
+          />
+        )}
       </div>
       {controls}
     </div>
