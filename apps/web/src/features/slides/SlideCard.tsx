@@ -19,10 +19,11 @@ export function SlideCard({ slide }: Props) {
       </Card.Section>
 
       <Group justify="space-between" wrap="nowrap" mt="sm">
-        <Text fw={700} truncate>
+        {/* min-w-0 がないとタイトルが縮まず、右のボタンがカードの外に押し出される */}
+        <Text fw={700} truncate className="min-w-0">
           {slide.title}
         </Text>
-        <Group gap={4} wrap="nowrap">
+        <Group gap={4} wrap="nowrap" className="shrink-0">
           <LikeButton slideId={slide.id} likedByMe={slide.likedByMe} likeCount={slide.likeCount} />
           <BookmarkButton slideId={slide.id} bookmarkedByMe={slide.bookmarkedByMe} />
         </Group>

@@ -22,7 +22,7 @@ export function Dashboard() {
           value={search}
           onChange={(e) => setSearch(e.currentTarget.value)}
           placeholder="タイトル・説明・タグで検索"
-          className="w-[400px]"
+          className="w-full md:w-[400px]"
         />
       </Group>
       <SlideListBody query={list} autoLoad={(list.data?.pages.length ?? 0) < 3} />
