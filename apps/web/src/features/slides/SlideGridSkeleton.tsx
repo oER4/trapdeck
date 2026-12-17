@@ -2,7 +2,7 @@ import { Card, Group, Skeleton } from "@mantine/core";
 
 export function SlideGridSkeleton() {
   return (
-    <div className="grid grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 6 }, (_, i) => (
         <Card key={i} withBorder>
           <Card.Section>
