@@ -28,7 +28,8 @@ export function SlideCard({ slide }: Props) {
         </Group>
       </Group>
 
-      <TagList tags={slide.tags} max={3} className="mt-3" />
+      {/* タグが無いカードでもボタンの位置がそろうよう、Badge 1つ分（20px）の高さを確保する */}
+      <TagList tags={slide.tags} max={3} className="mt-3 min-h-5" />
 
       <Button component={Link} to={`/slide/${slide.id}`} mt="sm">
         スライドを見る
