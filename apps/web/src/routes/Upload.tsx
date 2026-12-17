@@ -5,6 +5,7 @@ import { Dropzone, PDF_MIME_TYPE } from "@mantine/dropzone";
 import { useDebouncedValue } from "@mantine/hooks";
 import UploadIcon from "~icons/ant-design/upload-outlined";
 import { useCreateSlide } from "../features/slides/queries.ts";
+import { SlideViewer } from "../features/slides/SlideViewer.tsx";
 import { useTagSuggestions } from "../features/tags/queries.ts";
 
 const MAX_SIZE = 50 * 1024 * 1024;
@@ -65,6 +66,16 @@ export function Upload() {
         <Text size="sm" className="text-danger">
           {fileError}
         </Text>
+      )}
+
+      {file && (
+        <Stack gap="xs">
+          <Text fw={700}>プレビュー</Text>
+          <div className="bg-surface-sunken py-6">
+            {/* ファイルを選び直したらページ番号などを初期化したいので、key で作り直す */}
+            <SlideViewer key={`${file.name}-${file.lastModified}-${file.size}`} file={file} />
+          </div>
+        </Stack>
       )}
 
       <TextInput

@@ -9,14 +9,15 @@ import ChevronRightIcon from "~icons/akar-icons/chevron-right";
 import "../../lib/pdf.ts";
 
 type Props = {
-  fileUrl: string;
+  /** PDF の URL。アップロード前のプレビューでは、選んだファイル（File）をそのまま渡す */
+  file: string | Blob;
 };
 const pdfOptions = {
   cMapUrl: "/cmaps/",
   cMapPacked: true,
   standardFontDataUrl: "/standard_fonts/",
 };
-export function SlideViewer({ fileUrl }: Props) {
+export function SlideViewer({ file }: Props) {
   const [page, setPage] = useState(1);
   const [shownPage, setShownPage] = useState(1);
   const [numPages, setNumPages] = useState(0);
@@ -92,7 +93,7 @@ export function SlideViewer({ fileUrl }: Props) {
         style={fullscreen ? { width: pageWidth } : undefined}
       >
         <Document
-          file={fileUrl}
+          file={file}
           options={pdfOptions}
           onLoadSuccess={({ numPages }) => setNumPages(numPages)}
         >

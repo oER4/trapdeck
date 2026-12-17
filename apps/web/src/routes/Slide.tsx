@@ -22,7 +22,7 @@ export function Slide() {
         <Title order={2} ta="center" mb="lg">
           {data.title}
         </Title>
-        <SlideViewer fileUrl={data.fileUrl} />
+        <SlideViewer file={data.fileUrl} />
       </div>
       <div className="mx-auto max-w-[1280px] px-6 py-8">
         <SlideInfo slide={data} />
