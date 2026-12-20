@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Badge, Group } from "@mantine/core";
+import { Badge, CloseButton, Group } from "@mantine/core";
 import { Link } from "react-router";
 
 type Props = {
@@ -10,9 +10,15 @@ type Props = {
   children?: ReactNode;
   /** 外側の余白など、置く場所ごとの指定 */
   className?: string;
+  /** 渡すと、各タグに「×」ボタンが付く（詳細画面で投稿者がタグを外す用） */
+  onRemove?: (name: string) => void;
+  /** onRemove の処理中など、「×」を押せないようにする */
+  removeDisabled?: boolean;
 };
 
-export function TagList({ tags, max, children, className }: Props) {
+const badgeClass = "bg-accent-subtle text-accent-subtle-fg";
+
+export function TagList({ tags, max, children, className, onRemove, removeDisabled }: Props) {
   const shown = max === undefined ? tags : tags.slice(0, max);
   const rest = tags.length - shown.length;
 
@@ -22,18 +28,41 @@ export function TagList({ tags, max, children, className }: Props) {
       wrap={max === undefined ? "wrap" : "nowrap"}
       className={`overflow-hidden ${className ?? ""}`}
     >
-      {shown.map((name) => (
-        <Badge
-          key={name}
-          component={Link}
-          to={`/tags/${encodeURIComponent(name)}`}
-          variant="light"
-          tt="none"
-          className="bg-accent-subtle text-accent-subtle-fg"
-        >
-          {name}
-        </Badge>
-      ))}
+      {shown.map((name) =>
+        onRemove ? (
+          // リンクの中にボタンは置けないので、Badge 自体は span にして、名前だけをリンクにする
+          <Badge
+            key={name}
+            variant="light"
+            tt="none"
+            className={badgeClass}
+            pr={2}
+            rightSection={
+              <CloseButton
+                size="xs"
+                variant="transparent"
+                className="text-accent-subtle-fg"
+                onClick={() => onRemove(name)}
+                disabled={removeDisabled}
+                aria-label={`タグ「${name}」を外す`}
+              />
+            }
+          >
+            <Link to={`/tags/${encodeURIComponent(name)}`}>{name}</Link>
+          </Badge>
+        ) : (
+          <Badge
+            key={name}
+            component={Link}
+            to={`/tags/${encodeURIComponent(name)}`}
+            variant="light"
+            tt="none"
+            className={badgeClass}
+          >
+            {name}
+          </Badge>
+        ),
+      )}
       {rest > 0 && (
         <Badge variant="outline" className="border-line text-fg-muted">
           +{rest}
