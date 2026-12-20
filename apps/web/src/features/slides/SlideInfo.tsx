@@ -101,7 +101,16 @@ export function SlideInfo({ slide }: Props) {
           </>
         )}
       </Group>
-      <TagList tags={slide.tags} className="mt-3">
+      <TagList
+        tags={slide.tags}
+        className="mt-3"
+        onRemove={
+          isOwner
+            ? (name) => update.mutate({ tags: slide.tags.filter((t) => t !== name) })
+            : undefined
+        }
+        removeDisabled={update.isPending}
+      >
         {isOwner &&
           (editing === "tag" ? (
             <TextInput

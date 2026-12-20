@@ -68,8 +68,8 @@ export const useUpdateSlide = (slideId: string) => {
       queryClient.setQueryData(["slides", "detail", slideId], data);
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: ["slides", "list"] }),
-        // 公開範囲を変えると、ほかの人のブックマーク一覧やタグの件数にも出入りする
-        ...(body.visibility
+        // 公開範囲やタグを変えると、ブックマーク一覧のカードやタグの件数も変わる
+        ...(body.visibility || body.tags
           ? [
               queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
               queryClient.invalidateQueries({ queryKey: ["tags"] }),
