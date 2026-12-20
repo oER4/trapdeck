@@ -258,10 +258,16 @@ export interface components {
         };
         /** @example 01JABCDEFGHJKMNPQRSTVWXYZ0 */
         Ulid: string;
+        /**
+         * @description public: 部員みんなに見える / private: 投稿者だけに見える（only me）
+         * @enum {string}
+         */
+        Visibility: "public" | "private";
         SlideSummary: {
             id: components["schemas"]["Ulid"];
             title: string;
             uploadedBy: string;
+            visibility: components["schemas"]["Visibility"];
             /**
              * Format: uri-reference
              * @example /api/v1/slides/01JABCDEFGHJKMNPQRSTVWXYZ0/thumbnail
@@ -747,6 +753,7 @@ export interface operations {
                     title?: string;
                     description?: string;
                     tags?: string[];
+                    visibility?: components["schemas"]["Visibility"];
                 };
             };
         };
@@ -858,6 +865,7 @@ export interface operations {
                     /** @default  */
                     description?: string;
                     tags?: string[];
+                    visibility?: components["schemas"]["Visibility"];
                 };
             };
         };

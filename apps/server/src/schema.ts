@@ -85,11 +85,16 @@ export const UlidSchema = z
   .regex(/^[0-9A-HJKMNP-TV-Z]{26}$/)
   .openapi("Ulid", { example: "01JABCDEFGHJKMNPQRSTVWXYZ0" });
 
+export const VisibilitySchema = z.enum(["public", "private"]).openapi("Visibility", {
+  description: "public: 部員みんなに見える / private: 投稿者だけに見える（only me）",
+});
+
 export const SlideSummarySchema = z
   .object({
     id: UlidSchema,
     title: z.string().min(1).max(255),
     uploadedBy: z.string().min(1).max(64),
+    visibility: VisibilitySchema,
     thumbnailUrl: z.string().openapi({
       format: "uri-reference",
       example: "/api/v1/slides/01JABCDEFGHJKMNPQRSTVWXYZ0/thumbnail",

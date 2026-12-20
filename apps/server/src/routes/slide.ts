@@ -10,8 +10,14 @@ import {
   normalizeTags,
   TagConflictError,
 } from "../lib/tags.ts";
-import { detailSelect, listSlidePage, toSlideDetail } from "../lib/slide.ts";
-import { ErrorSchema, SlideDetailSchema, SlideListSchema, UlidSchema } from "../schema.ts";
+import { detailSelect, listSlidePage, toSlideDetail, visibleSlideWhere } from "../lib/slide.ts";
+import {
+  ErrorSchema,
+  SlideDetailSchema,
+  SlideListSchema,
+  UlidSchema,
+  VisibilitySchema,
+} from "../schema.ts";
 import {
   DeleteObjectsCommand,
   GetObjectCommand,
@@ -157,6 +163,7 @@ const createSlide = createRoute({
               (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]),
               z.array(z.string().trim().min(1).max(64)).max(10),
             ),
+            visibility: VisibilitySchema.default("public"),
           }),
         },
       },
@@ -198,6 +205,7 @@ const updateSlide = createRoute({
             title: z.string().trim().min(1).max(25).optional(),
             description: z.string().max(4000).optional(),
             tags: z.array(z.string().trim().min(1).max(64)).max(10).optional(),
+            visibility: VisibilitySchema.optional(),
           }),
         },
       },
@@ -260,10 +268,10 @@ const slideNotFound = { code: "SLIDE_NOT_FOUND" as const, message: "スライド
 export const slideRoutes = createRouter()
   .openapi(getSlide, async (c) => {
     const { slideId } = c.req.valid("param");
-    const me = c.get("username");
-    if (!UlidSchema.safeParse(slideId).success) return c.json(slideNotFound, 404);
+    const where = visibleSlideWhere(slideId, c.get("username"));
+    if (!where) return c.json(slideNotFound, 404);
 
-    const row = await db.slide.findUnique({ where: { id: slideId }, select: detailSelect(me) });
+    const row = await db.slide.findFirst({ where, select: detailSelect(c.get("username")) });
     if (!row) return c.json(slideNotFound, 404);
     c.header("Cache-Control", "private, no-cache");
     return c.json(toSlideDetail(row), 200);
@@ -288,10 +296,11 @@ export const slideRoutes = createRouter()
   })
   .openapi(getSlideFile, async (c) => {
     const { slideId } = c.req.valid("param");
-    if (!UlidSchema.safeParse(slideId).success) return c.json(slideNotFound, 404);
+    const where = visibleSlideWhere(slideId, c.get("username"));
+    if (!where) return c.json(slideNotFound, 404);
 
-    const slide = await db.slide.findUnique({
-      where: { id: slideId },
+    const slide = await db.slide.findFirst({
+      where,
       select: { fileKey: true, fileSize: true, originalFileName: true },
     });
     if (!slide) return c.json(slideNotFound, 404);
@@ -312,10 +321,11 @@ export const slideRoutes = createRouter()
   })
   .openapi(getSlideThumbnail, async (c) => {
     const { slideId } = c.req.valid("param");
-    if (!UlidSchema.safeParse(slideId).success) return c.json(slideNotFound, 404);
+    const where = visibleSlideWhere(slideId, c.get("username"));
+    if (!where) return c.json(slideNotFound, 404);
 
-    const slide = await db.slide.findUnique({
-      where: { id: slideId },
+    const slide = await db.slide.findFirst({
+      where,
       select: { thumbnailKey: true },
     });
     if (!slide) return c.json(slideNotFound, 404);
@@ -336,7 +346,7 @@ export const slideRoutes = createRouter()
   })
   .openapi(createSlide, async (c) => {
     const me = c.get("username");
-    const { file, title, description, tags: rawTags } = c.req.valid("form");
+    const { file, title, description, tags: rawTags, visibility } = c.req.valid("form");
 
     if (file.size > MAX_FILE_SIZE)
       return c.json({ code: "FILE_TOO_LARGE" as const, message: "ファイルは 50MB までです" }, 413);
@@ -409,6 +419,7 @@ export const slideRoutes = createRouter()
           fileKey,
           fileSize: file.size,
           thumbnailKey,
+          visibility,
           tags: {
             create: tags.map((name, position) => ({
               position,
@@ -432,12 +443,14 @@ export const slideRoutes = createRouter()
   })
   .openapi(updateSlide, async (c) => {
     const { slideId } = c.req.valid("param");
-    const { title, description, tags: rawTags } = c.req.valid("json");
+    const { title, description, tags: rawTags, visibility } = c.req.valid("json");
     const me = c.get("username");
-    if (!UlidSchema.safeParse(slideId).success) return c.json(slideNotFound, 404);
+    // 見えないスライドは、403 ではなく 404（あること自体を知らせない）
+    const where = visibleSlideWhere(slideId, me);
+    if (!where) return c.json(slideNotFound, 404);
 
-    const slide = await db.slide.findUnique({
-      where: { id: slideId },
+    const slide = await db.slide.findFirst({
+      where,
       select: { uploadedBy: true },
     });
     if (!slide) return c.json(slideNotFound, 404);
@@ -459,6 +472,7 @@ export const slideRoutes = createRouter()
       data: {
         title,
         description,
+        visibility,
         ...(tags && {
           tags: {
             deleteMany: {},
@@ -480,9 +494,10 @@ export const slideRoutes = createRouter()
   .openapi(deleteSlide, async (c) => {
     const { slideId } = c.req.valid("param");
     const me = c.get("username");
-    if (!UlidSchema.safeParse(slideId).success) return c.json(slideNotFound, 404);
-    const slide = await db.slide.findUnique({
-      where: { id: slideId },
+    const where = visibleSlideWhere(slideId, me);
+    if (!where) return c.json(slideNotFound, 404);
+    const slide = await db.slide.findFirst({
+      where,
       select: { uploadedBy: true, fileKey: true, thumbnailKey: true },
     });
     if (!slide) return c.json(slideNotFound, 404);

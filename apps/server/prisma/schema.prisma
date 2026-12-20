@@ -17,6 +17,7 @@ originalFileName String   @map("original_file_name") @db.VarChar(255)
 fileKey          String   @map("file_key") @db.VarChar(255)
 fileSize         Int      @map("file_size") @db.UnsignedInt
 thumbnailKey     String   @map("thumbnail_key") @db.VarChar(255)
+visibility       Visibility @default(public)
 createdAt        DateTime @default(now()) @map("created_at") @db.DateTime(3)
 updatedAt        DateTime @updatedAt @map("updated_at") @db.DateTime(3)
 
@@ -26,7 +27,14 @@ likes Like[]
 bookmarks Bookmark[]
 
 @@index([uploadedBy,id])
+@@index([visibility,id])
 @@map("slides")
+}
+
+// public: 部員みんなに見える / private: 投稿者だけに見える（only me）
+enum Visibility {
+  public
+  private
 }
 model Tag {
   id        Int      @id @default(autoincrement()) @db.UnsignedInt

@@ -9,7 +9,7 @@ import {
   UlidSchema,
 } from "../schema.ts";
 import { db } from "../lib/db.ts";
-import { slideExists } from "../lib/slide.ts";
+import { slideVisible, visibleTo } from "../lib/slide.ts";
 type CommentRow = {
   id: string;
   slideId: string;
@@ -119,10 +119,11 @@ const toComment = (row: CommentRow) => ({
   createdAt: row.createdAt.toISOString(),
   updatedAt: (row.editedAt ?? row.createdAt).toISOString(),
 });
-const findComment = (slideId: string, commentId: string) =>
+// 見えないスライドのコメントは、書いた本人であっても 404 にする
+const findComment = (slideId: string, commentId: string, me: string) =>
   UlidSchema.safeParse(slideId).success && UlidSchema.safeParse(commentId).success
     ? db.comment.findFirst({
-        where: { id: commentId, slideId },
+        where: { id: commentId, slideId, slide: visibleTo(me) },
         include: { slide: { select: { uploadedBy: true } } },
       })
     : null;
@@ -130,7 +131,7 @@ const findComment = (slideId: string, commentId: string) =>
 export const commentRoutes = createRouter()
   .openapi(listComments, async (c) => {
     const { slideId } = c.req.valid("param");
-    if (!(await slideExists(slideId))) return c.json(slideNotFound, 404);
+    if (!(await slideVisible(slideId, c.get("username")))) return c.json(slideNotFound, 404);
 
     const rows = await db.comment.findMany({ where: { slideId }, orderBy: { id: "asc" } });
     c.header("Cache-Control", "private, no-cache");
@@ -139,7 +140,7 @@ export const commentRoutes = createRouter()
   .openapi(createComment, async (c) => {
     const { slideId } = c.req.valid("param");
     const { body } = c.req.valid("json");
-    if (!(await slideExists(slideId))) return c.json(slideNotFound, 404);
+    if (!(await slideVisible(slideId, c.get("username")))) return c.json(slideNotFound, 404);
 
     const row = await db.comment.create({
       data: { id: ulid(), slideId, body, commentedBy: c.get("username") },
@@ -149,7 +150,7 @@ export const commentRoutes = createRouter()
   .openapi(updateComment, async (c) => {
     const { slideId, commentId } = c.req.valid("param");
     const { body } = c.req.valid("json");
-    const row = await findComment(slideId, commentId);
+    const row = await findComment(slideId, commentId, c.get("username"));
     if (!row) return c.json(commentNotFound, 404);
     if (row.commentedBy !== c.get("username")) return c.json(forbidden, 403);
 
@@ -161,10 +162,10 @@ export const commentRoutes = createRouter()
   })
   .openapi(deleteComment, async (c) => {
     const { slideId, commentId } = c.req.valid("param");
-    const row = await findComment(slideId, commentId);
+    const me = c.get("username");
+    const row = await findComment(slideId, commentId, me);
     if (!row) return c.json(commentNotFound, 404);
 
-    const me = c.get("username");
     if (row.commentedBy !== me && row.slide.uploadedBy !== me) return c.json(forbidden, 403);
 
     await db.comment.delete({ where: { id: commentId } });
