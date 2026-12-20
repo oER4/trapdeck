@@ -17,6 +17,7 @@ import { LikeButton } from "../likes/LikeButton";
 import { useMe } from "../auth/queries.ts";
 import { useDeleteSlide, useUpdateSlide } from "./queries.ts";
 import { TagList } from "../tags/TagList.tsx";
+import { VisibilityControl, visibilityHint } from "./VisibilityControl.tsx";
 import TrashIcon from "~icons/bi/trash";
 import { useState } from "react";
 import EditIcon from "~icons/bi/pencil";
@@ -180,6 +181,19 @@ export function SlideInfo({ slide }: Props) {
           </>
         )}
       </Group>
+      {isOwner && (
+        <Group gap="sm" mt="md">
+          <VisibilityControl
+            size="xs"
+            value={slide.visibility}
+            onChange={(visibility) => update.mutate({ visibility })}
+            disabled={update.isPending}
+          />
+          <Text size="xs" className="text-fg-muted">
+            {visibilityHint(slide.visibility)}
+          </Text>
+        </Group>
+      )}
       <Group justify="space-between" mt="lg">
         <Link to={`/decks/${slide.uploadedBy}`} className="flex items-center gap-3">
           <Avatar size="lg" src={`https://q.trap.jp/api/v3/public/icon/${slide.uploadedBy}`} />
