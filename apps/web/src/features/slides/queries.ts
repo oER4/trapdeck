@@ -5,7 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { client } from "api";
+import { client, type components } from "api";
 
 type ListParams = {
   q?: string;
@@ -17,6 +17,13 @@ type CreateSlideInput = {
   title: string;
   description: string;
   tags: string[];
+  visibility: components["schemas"]["Visibility"];
+};
+type UpdateSlideInput = {
+  title?: string;
+  description?: string;
+  tags?: string[];
+  visibility?: components["schemas"]["Visibility"];
 };
 export const useSlideList = (params: ListParams) =>
   useInfiniteQuery({
@@ -49,7 +56,7 @@ export function useSlide(id: string) {
 export const useUpdateSlide = (slideId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (body: { title?: string; description?: string; tags?: string[] }) => {
+    mutationFn: async (body: UpdateSlideInput) => {
       const { data, error } = await client.PATCH("/slides/{slideId}", {
         params: { path: { slideId } },
         body,
@@ -57,9 +64,18 @@ export const useUpdateSlide = (slideId: string) => {
       if (error) throw error;
       return data;
     },
-    onSuccess: (data) => {
+    onSuccess: (data, body) => {
       queryClient.setQueryData(["slides", "detail", slideId], data);
-      return queryClient.invalidateQueries({ queryKey: ["slides", "list"] });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["slides", "list"] }),
+        // 公開範囲を変えると、ほかの人のブックマーク一覧やタグの件数にも出入りする
+        ...(body.visibility
+          ? [
+              queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
+              queryClient.invalidateQueries({ queryKey: ["tags"] }),
+            ]
+          : []),
+      ]);
     },
   });
 };
@@ -82,12 +98,13 @@ export const useDeleteSlide = (slideId: string) => {
 export const useCreateSlide = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ file, title, description, tags }: CreateSlideInput) => {
+    mutationFn: async ({ file, title, description, tags, visibility }: CreateSlideInput) => {
       const form = new FormData();
       form.append("file", file);
       form.append("title", title);
       form.append("description", description);
       for (const tag of tags) form.append("tags", tag);
+      form.append("visibility", visibility);
       const { data, error } = await client.POST("/slides", {
         body: form as never,
         bodySerializer: (body) => body as unknown as FormData,

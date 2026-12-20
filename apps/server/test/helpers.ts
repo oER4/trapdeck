@@ -45,6 +45,7 @@ type SlideRowInput = {
   title?: string;
   description?: string;
   tags?: string[];
+  visibility?: "public" | "private";
 };
 
 /** S3 を通さずに、DB にだけスライドを1件入れる。一覧や付け外しのテスト用 */
@@ -61,6 +62,7 @@ export async function createSlideRow(input: SlideRowInput = {}) {
       fileKey: `slides/${id}.pdf`,
       fileSize: 1000,
       thumbnailKey: `slides/${id}.png`,
+      visibility: input.visibility ?? "public",
       tags: {
         create: (input.tags ?? []).map((name, position) => ({
           position,
@@ -81,6 +83,7 @@ type UploadInput = {
   title?: string;
   description?: string;
   tags?: string[];
+  visibility?: string;
   origin?: boolean;
 };
 
@@ -95,6 +98,7 @@ export async function upload(input: UploadInput = {}) {
   form.append("title", input.title ?? "テストのスライド");
   if (input.description !== undefined) form.append("description", input.description);
   for (const tag of input.tags ?? []) form.append("tags", tag);
+  if (input.visibility !== undefined) form.append("visibility", input.visibility);
   return call("POST", "/slides", { user: input.user, form, origin: input.origin });
 }
 

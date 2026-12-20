@@ -221,6 +221,14 @@
         "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
         "example": "01JABCDEFGHJKMNPQRSTVWXYZ0"
       },
+      "Visibility": {
+        "type": "string",
+        "enum": [
+          "public",
+          "private"
+        ],
+        "description": "public: 部員みんなに見える / private: 投稿者だけに見える（only me）"
+      },
       "SlideSummary": {
         "type": "object",
         "properties": {
@@ -236,6 +244,9 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/Visibility"
           },
           "thumbnailUrl": {
             "type": "string",
@@ -263,6 +274,7 @@
           "id",
           "title",
           "uploadedBy",
+          "visibility",
           "thumbnailUrl",
           "tags",
           "likeCount",
@@ -879,6 +891,9 @@
                       "maxLength": 64
                     },
                     "maxItems": 10
+                  },
+                  "visibility": {
+                    "$ref": "#/components/schemas/Visibility"
                   }
                 }
               }
@@ -1117,6 +1132,9 @@
                       "maxLength": 64
                     },
                     "maxItems": 10
+                  },
+                  "visibility": {
+                    "$ref": "#/components/schemas/Visibility"
                   }
                 },
                 "required": [

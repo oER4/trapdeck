@@ -33,15 +33,26 @@ const tagLists = createRoute({
 
 export const tagRoutes = createRouter().openapi(tagLists, async (c) => {
   const { q, limit } = c.req.valid("query");
+  const me = c.get("username");
   const prefix = escapeLike(q?.trim().normalize("NFKC") ?? "");
 
-  const rows = await db.tag.findMany({
-    where: { name: { startsWith: prefix }, slides: { some: {} } },
-    select: { name: true, _count: { select: { slides: true } } },
-    orderBy: [{ slides: { _count: "desc" } }, { name: "asc" }],
-    take: limit,
-  });
+  // 数えるのは me に見えるスライドだけ（public か、自分の private）。
+  // Prisma の orderBy は「条件付きの件数」で並べられないので、ここだけ SQL で書く
+  const rows = await db.$queryRaw<{ name: string; slideCount: bigint | number }[]>`
+    SELECT t.name AS name, COUNT(*) AS slideCount
+    FROM tags t
+    JOIN slide_tags st ON st.tag_id = t.id
+    JOIN slides s ON s.id = st.slide_id
+    WHERE t.name LIKE CONCAT(${prefix}, '%')
+      AND (s.visibility = 'public' OR s.uploaded_by = ${me})
+    GROUP BY t.id, t.name
+    ORDER BY slideCount DESC, t.name ASC
+    LIMIT ${limit}
+  `;
 
   c.header("Cache-Control", "private, max-age=60");
-  return c.json({ items: rows.map((t) => ({ name: t.name, slideCount: t._count.slides })) }, 200);
+  return c.json(
+    { items: rows.map((t) => ({ name: t.name, slideCount: Number(t.slideCount) })) },
+    200,
+  );
 });

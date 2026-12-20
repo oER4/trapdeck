@@ -2,7 +2,7 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { createRouter } from "../lib/router.ts";
 import { bookmarkStateSchema, ErrorSchema, UlidSchema, SlideListSchema } from "../schema.ts";
 import { db } from "../lib/db.ts";
-import { slideExists, listSlidePage } from "../lib/slide.ts";
+import { slideVisible, listSlidePage } from "../lib/slide.ts";
 import { ulid } from "ulid";
 import type { Prisma } from "../generated/prisma/client.ts";
 const params = z.object({
@@ -73,7 +73,7 @@ const notFound = { code: "SLIDE_NOT_FOUND" as const, message: "スライドが�
 export const bookmarkRoutes = createRouter()
   .openapi(bookMarkSlide, async (c) => {
     const { slideId } = c.req.valid("param");
-    if (!(await slideExists(slideId))) return c.json(notFound, 404);
+    if (!(await slideVisible(slideId, c.get("username")))) return c.json(notFound, 404);
 
     const userName = c.get("username");
     await db.bookmark.upsert({
@@ -85,7 +85,7 @@ export const bookmarkRoutes = createRouter()
   })
   .openapi(disbookMarkSlide, async (c) => {
     const { slideId } = c.req.valid("param");
-    if (!(await slideExists(slideId))) return c.json(notFound, 404);
+    if (!(await slideVisible(slideId, c.get("username")))) return c.json(notFound, 404);
 
     await db.bookmark.deleteMany({ where: { slideId, userName: c.get("username") } });
     return c.json({ bookmarkedByMe: false }, 200);

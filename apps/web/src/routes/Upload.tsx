@@ -6,6 +6,11 @@ import { useDebouncedValue } from "@mantine/hooks";
 import UploadIcon from "~icons/ant-design/upload-outlined";
 import { useCreateSlide } from "../features/slides/queries.ts";
 import { SlideViewer } from "../features/slides/SlideViewer.tsx";
+import {
+  type Visibility,
+  VisibilityControl,
+  visibilityHint,
+} from "../features/slides/VisibilityControl.tsx";
 import { useTagSuggestions } from "../features/tags/queries.ts";
 
 const MAX_SIZE = 50 * 1024 * 1024;
@@ -16,6 +21,7 @@ export function Upload() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [tags, setTags] = useState<string[]>([]);
+  const [visibility, setVisibility] = useState<Visibility>("public");
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebouncedValue(search, 200);
 
@@ -33,7 +39,7 @@ export function Upload() {
   const submit = () => {
     if (!file || !title.trim()) return;
     create.mutate(
-      { file, title: title.trim(), description, tags },
+      { file, title: title.trim(), description, tags, visibility },
       { onSuccess: (slide) => navigate(`/slide/${slide.id}`) },
     );
   };
@@ -107,6 +113,16 @@ export function Upload() {
         maxTags={10}
         clearable
       />
+
+      <Stack gap={4}>
+        <Text size="sm" fw={500}>
+          公開範囲
+        </Text>
+        <VisibilityControl value={visibility} onChange={setVisibility} className="self-start" />
+        <Text size="xs" className="text-fg-muted">
+          {visibilityHint(visibility)}
+        </Text>
+      </Stack>
 
       {create.error && (
         <Alert color="danger" title="アップロードできませんでした">
