@@ -18,6 +18,8 @@ export const theme = createTheme({
     info: ref("info"),
   },
   primaryColor: "brand",
+  // Mantine の既定は cursor: default。押せる部品（Button / ActionIcon / Checkbox など）でポインターにする
+  cursorType: "pointer",
   primaryShade: { light: 4, dark: 5 }, // ブランド色そのもの（#33C9AB 相当）が shade 4
   autoContrast: false, // var() 参照では輝度計算ができないため。ブランド色の上の文字は濃色を明示する
 

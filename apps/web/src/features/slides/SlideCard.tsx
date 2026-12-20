@@ -10,7 +10,9 @@ type Props = { slide: SlideSummary };
 export function SlideCard({ slide }: Props) {
   return (
     <Card withBorder>
-      <Card.Section>
+      {/* サムネイルも「スライドを見る」と同じ詳細ページへのリンクにする。
+          同じリンクが2つ並ぶので、Tab での移動と読み上げはボタンの方だけにする */}
+      <Card.Section component={Link} to={`/slide/${slide.id}`} tabIndex={-1} aria-hidden>
         <Image
           src={slide.thumbnailUrl}
           fallbackSrc="https://placehold.co/640x360?text=No+Image"
