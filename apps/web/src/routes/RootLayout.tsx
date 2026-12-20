@@ -2,7 +2,7 @@ import { AppShell, Drawer, NavLink } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { Link, Outlet } from "react-router";
 import HomeIcon from "~icons/akar-icons/home-alt1";
-import BookmarkListIcon from "~icons/andrsrxn/calendar-list";
+import BookmarkListIcon from "~icons/bi/bookmark";
 import UploadIcon from "~icons/ant-design/upload-outlined";
 import { AppHeader } from "../components/AppHeader.tsx";
 import { ScrollToTop } from "../components/ScrollToTop.tsx";
