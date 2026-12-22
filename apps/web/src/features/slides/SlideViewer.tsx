@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Document, Page } from "react-pdf";
 import { ActionIcon, Group, Text } from "@mantine/core";
+import { SeekBar } from "./SeekBar.tsx";
 import { useElementSize, useFullscreenElement, useViewportSize } from "@mantine/hooks";
 import FullscreenIcon from "~icons/bi/fullscreen";
 import FullscreenExitIcon from "~icons/bi/fullscreen-exit";
@@ -12,6 +13,7 @@ type Props = {
   /** PDF の URL。アップロード前のプレビューでは、選んだファイル（File）をそのまま渡す */
   file: string | Blob;
 };
+const THUMB_WIDTH = 176;
 const pdfOptions = {
   cMapUrl: "/cmaps/",
   cMapPacked: true,
@@ -25,6 +27,8 @@ export function SlideViewer({ file }: Props) {
   const { ref: fsRef, toggle, fullscreen } = useFullscreenElement();
   const { width: vw, height: vh } = useViewportSize();
   const [ratio, setRatio] = useState(16 / 9);
+  // シークバーをドラッグしている間は、カーソルがスライドの外に出ても操作バーを出しておく
+  const [seeking, setSeeking] = useState(false);
   const pageWidth = fullscreen ? Math.min(vw, vh * ratio) : width;
   const prev = () => setPage((p) => Math.max(1, p - 1));
   const next = () => setPage((p) => Math.min(numPages, p + 1));
@@ -36,50 +40,80 @@ export function SlideViewer({ file }: Props) {
       }
       if (e.key === "ArrowLeft") prev();
       if (e.key === "ArrowRight") next();
+      if (e.key === "Home") setPage(1);
+      if (e.key === "End" && numPages > 0) setPage(numPages);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [numPages]);
 
-  const iconClass = fullscreen
-    ? "text-neutral-50 disabled:bg-transparent disabled:opacity-30"
-    : "text-fg-secondary disabled:bg-transparent disabled:opacity-30";
+  const iconClass = "text-neutral-50 hover:bg-white/15 disabled:bg-transparent disabled:opacity-30";
 
-  const controls = (
-    <Group gap="xs" justify="center" mt="xs">
-      <ActionIcon
-        variant="subtle"
-        className={iconClass}
-        onClick={prev}
-        disabled={page === 1}
-        aria-label="前のページ"
-      >
-        <ChevronLeftIcon />
-      </ActionIcon>
-      <Text size="sm" className={fullscreen ? "text-neutral-200" : "text-fg-muted"}>
-        {page} / {numPages}
-      </Text>
-      <ActionIcon
-        variant="subtle"
-        className={iconClass}
-        onClick={next}
-        disabled={page === numPages}
-        aria-label="次のページ"
-      >
-        <ChevronRightIcon />
-      </ActionIcon>
-      <ActionIcon
-        variant="subtle"
-        className={iconClass}
-        onClick={(e) => {
-          e.currentTarget.blur();
-          toggle();
-        }}
-        aria-label={fullscreen ? "全画面を終了" : "全画面"}
-      >
-        {fullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
-      </ActionIcon>
-    </Group>
+  // スライドにカーソルを乗せたときだけ出す操作バー（シークバー・ページ送り・全画面）。
+  // タッチ端末にはホバーが無いので、常に出しておく
+  const overlay = numPages > 0 && (
+    <div
+      className={`absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/70 to-transparent px-3 pt-8 pb-1 transition-opacity ${
+        seeking
+          ? "opacity-100"
+          : "opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+      }`}
+    >
+      <SeekBar
+        page={page}
+        numPages={numPages}
+        onSeek={setPage}
+        onDraggingChange={setSeeking}
+        thumbnailWidth={THUMB_WIDTH}
+        renderThumbnail={(n) => (
+          // 描画が終わるまで高さが 0 にならないよう、比率から高さを決めておく
+          <div style={{ height: THUMB_WIDTH / ratio }}>
+            <Page
+              pageNumber={n}
+              width={THUMB_WIDTH}
+              renderTextLayer={false}
+              renderAnnotationLayer={false}
+            />
+          </div>
+        )}
+      />
+      <Group justify="space-between" wrap="nowrap">
+        <Group gap={4} wrap="nowrap">
+          <ActionIcon
+            variant="subtle"
+            className={iconClass}
+            onClick={prev}
+            disabled={page === 1}
+            aria-label="前のページ"
+          >
+            <ChevronLeftIcon />
+          </ActionIcon>
+          <ActionIcon
+            variant="subtle"
+            className={iconClass}
+            onClick={next}
+            disabled={page === numPages}
+            aria-label="次のページ"
+          >
+            <ChevronRightIcon />
+          </ActionIcon>
+          <Text size="sm" className="ml-1 text-neutral-100 tabular-nums">
+            {page} / {numPages}
+          </Text>
+        </Group>
+        <ActionIcon
+          variant="subtle"
+          className={iconClass}
+          onClick={(e) => {
+            e.currentTarget.blur();
+            toggle();
+          }}
+          aria-label={fullscreen ? "全画面を終了" : "全画面"}
+        >
+          {fullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
+        </ActionIcon>
+      </Group>
+    </div>
   );
 
   return (
@@ -89,7 +123,7 @@ export function SlideViewer({ file }: Props) {
     >
       <div
         ref={ref}
-        className={fullscreen ? "relative" : "relative mx-auto max-w-[1080px]"}
+        className={fullscreen ? "group relative" : "group relative mx-auto max-w-[1080px]"}
         style={fullscreen ? { width: pageWidth } : undefined}
       >
         <Document
@@ -110,6 +144,8 @@ export function SlideViewer({ file }: Props) {
                 />
               </div>
             ))}
+          {/* サムネイルに Page を使うので、操作バーは Document の中に置く */}
+          {overlay}
         </Document>
         <button
           type="button"
@@ -125,19 +161,14 @@ export function SlideViewer({ file }: Props) {
           className="absolute inset-y-0 right-0 w-1/2 cursor-pointer focus:outline-none"
           onClick={next}
         />
+        {/* 操作バーを出していないときも、進み具合だけは細い線で見せる（Speaker Deck と同じ） */}
         {numPages > 0 && (
           <div
-            className="absolute bottom-0 left-0 h-1 bg-accent"
+            className="pointer-events-none absolute bottom-0 left-0 h-1 bg-accent transition-opacity group-hover:opacity-0 [@media(hover:none)]:hidden"
             style={{ width: `${(page / numPages) * 100}%` }}
           />
         )}
-        {fullscreen && (
-          <div className="absolute inset-x-0 bottom-3 flex justify-center opacity-0 transition-opacity hover:opacity-100">
-            <div className="rounded-md bg-black/60 px-2 py-1">{controls}</div>
-          </div>
-        )}
       </div>
-      {!fullscreen && controls}
     </div>
   );
 }
