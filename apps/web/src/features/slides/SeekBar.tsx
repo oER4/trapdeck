@@ -14,6 +14,13 @@ type Props = {
 };
 
 /**
+ * ページが変わったときに、進み具合の線とつまみをなめらかに動かすための指定。
+ * 初めは速く、終わりにかけてゆっくり止まる（ease-out の expo 寄り）。
+ * ドラッグ中は指に遅れずついてきてほしいので付けない
+ */
+export const PROGRESS_EASE = "ease-[cubic-bezier(0.16,1,0.3,1)] duration-500";
+
+/**
  * YouTube のシークバーのような、ページ送りのバー。
  * - ホバーした位置のページのサムネイルとページ番号を出す
  * - クリックでそのページへ、ドラッグでページを送りながら移動する
@@ -100,14 +107,18 @@ export function SeekBar({
           />
         )}
         <div
-          className="absolute inset-y-0 left-0 bg-accent"
+          className={`absolute inset-y-0 left-0 bg-accent ${
+            dragging ? "" : `transition-[width] ${PROGRESS_EASE}`
+          }`}
           style={{ width: `${(page / numPages) * 100}%` }}
         />
       </div>
       {/* 今のページの位置のつまみ */}
       <div
-        className={`pointer-events-none absolute size-3 -translate-x-1/2 rounded-full bg-accent transition-transform ${
-          dragging ? "scale-100" : "scale-0 group-hover/seek:scale-100"
+        className={`pointer-events-none absolute size-3 -translate-x-1/2 rounded-full bg-accent ${
+          dragging
+            ? "scale-100 transition-transform"
+            : `scale-0 transition-[left,scale] group-hover/seek:scale-100 ${PROGRESS_EASE}`
         }`}
         style={{ left: `${(page / numPages) * 100}%` }}
       />

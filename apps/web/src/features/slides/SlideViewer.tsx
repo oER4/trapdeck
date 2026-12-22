@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Document, Page } from "react-pdf";
 import { ActionIcon, Group, Text } from "@mantine/core";
-import { SeekBar } from "./SeekBar.tsx";
+import { PROGRESS_EASE, SeekBar } from "./SeekBar.tsx";
 import { useElementSize, useFullscreenElement, useViewportSize } from "@mantine/hooks";
 import FullscreenIcon from "~icons/bi/fullscreen";
 import FullscreenExitIcon from "~icons/bi/fullscreen-exit";
@@ -164,7 +164,7 @@ export function SlideViewer({ file }: Props) {
         {/* 操作バーを出していないときも、進み具合だけは細い線で見せる（Speaker Deck と同じ） */}
         {numPages > 0 && (
           <div
-            className="pointer-events-none absolute bottom-0 left-0 h-1 bg-accent transition-opacity group-hover:opacity-0 [@media(hover:none)]:hidden"
+            className={`pointer-events-none absolute bottom-0 left-0 h-1 bg-accent transition-[width,opacity] group-hover:opacity-0 [@media(hover:none)]:hidden ${PROGRESS_EASE}`}
             style={{ width: `${(page / numPages) * 100}%` }}
           />
         )}
