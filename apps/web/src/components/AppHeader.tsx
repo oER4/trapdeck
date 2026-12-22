@@ -1,6 +1,6 @@
 import { Avatar, Burger, Group, Text } from "@mantine/core";
 import { Link } from "react-router";
-import LogoIcon from "~icons/fluent/slide-record-24-filled";
+import LogoIcon from "~icons/trapdeck/logo";
 import { useMe } from "../features/auth/queries.ts";
 
 type Props = { opened: boolean; onToggle: () => void };
@@ -14,7 +14,7 @@ export function AppHeader({ opened, onToggle }: Props) {
         <Burger opened={opened} onClick={onToggle} />
 
         <Link to="/" className="flex items-center gap-2">
-          <LogoIcon className="size-12 text-accent" />
+          <LogoIcon className="size-9 text-accent" />
           <Text>traPDeck</Text>
         </Link>
       </Group>

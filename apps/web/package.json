@@ -26,7 +26,6 @@
     "@iconify-json/akar-icons": "catalog:",
     "@iconify-json/ant-design": "catalog:",
     "@iconify-json/bi": "catalog:",
-    "@iconify-json/fluent": "catalog:",
     "@svgr/core": "catalog:",
     "@svgr/plugin-jsx": "catalog:",
     "@tailwindcss/vite": "^4.3.5",

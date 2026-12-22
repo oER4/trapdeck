@@ -1,5 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { FileSystemIconLoader } from "unplugin-icons/loaders";
 import Icons from "unplugin-icons/vite";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 import { defineConfig, lazyPlugins } from "vite-plus";
@@ -35,7 +36,17 @@ export default defineConfig({
   plugins: lazyPlugins(() => [
     react(),
     tailwindcss(),
-    Icons({ compiler: "jsx", jsx: "react" }),
+    Icons({
+      compiler: "jsx",
+      jsx: "react",
+      // 自前のアイコン（サービスのロゴなど）。`~icons/trapdeck/<ファイル名>` で読み込む。
+      // 色は使う側の text-* で決められるよう、塗りを currentColor にする
+      customCollections: {
+        trapdeck: FileSystemIconLoader("./src/assets/icons", (svg) =>
+          svg.replace(/^<svg /, '<svg fill="currentColor" '),
+        ),
+      },
+    }),
     viteStaticCopy({
       targets: [
         { src: "node_modules/pdfjs-dist/cmaps/*", dest: "cmaps", rename: { stripBase: true } },
