@@ -10,7 +10,6 @@ catalog:
   "@hono/node-server": ^2.1.11
   "@hono/zod-openapi": ^1.6.3
   "@iconify-json/akar-icons": ^1.2.7
-  "@iconify-json/andrsrxn": ^1.2.6
   "@iconify-json/ant-design": ^1.2.9
   "@iconify-json/bi": ^1.2.7
   "@iconify-json/fluent": ^1.2.63

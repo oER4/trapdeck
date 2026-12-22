@@ -185,9 +185,6 @@ catalogs:
     '@iconify-json/akar-icons':
       specifier: ^1.2.7
       version: 1.2.7
-    '@iconify-json/andrsrxn':
-      specifier: ^1.2.6
-      version: 1.2.6
     '@iconify-json/ant-design':
       specifier: ^1.2.9
       version: 1.2.9
@@ -351,9 +348,6 @@ importers:
       '@iconify-json/akar-icons':
         specifier: 'catalog:'
         version: 1.2.7
-      '@iconify-json/andrsrxn':
-        specifier: 'catalog:'
-        version: 1.2.6
       '@iconify-json/ant-design':
         specifier: 'catalog:'
         version: 1.2.9
@@ -745,9 +739,6 @@ packages:
 
   '@iconify-json/akar-icons@1.2.7':
     resolution: {integrity: sha512-cw44dCnZgGhm6Tywxm0WALAnDB9AyGkDk7kiLMo2B/Ayt7duZu/uyrsqb55weWUN8Ge2sQAOl8MRtT6bFcLzPg==}
-
-  '@iconify-json/andrsrxn@1.2.6':
-    resolution: {integrity: sha512-ibuZ04Jqqe8JyPGMS33YvQW83Y0CcPGn901O9m/oozJnEFL552XLLoMbQJy2P8bTa7MAqo4g82vckJlVHR6Sjg==}
 
   '@iconify-json/ant-design@1.2.9':
     resolution: {integrity: sha512-cAP5tQXUj05Hb0o3nyjEzYofuU5luRm6IV4FNZ3KQkG2cfzvmM34WYJuNLA3/sWqfE0cHSaaaEGvIdAUq+bN2Q==}
@@ -3760,10 +3751,6 @@ snapshots:
       zod: 4.6.7
 
   '@iconify-json/akar-icons@1.2.7':
-    dependencies:
-      '@iconify/types': 2.0.0
-
-  '@iconify-json/andrsrxn@1.2.6':
     dependencies:
       '@iconify/types': 2.0.0
 
