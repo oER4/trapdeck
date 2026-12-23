@@ -15,12 +15,14 @@
     "@hono/zod-openapi": "catalog:",
     "@prisma/adapter-mariadb": "catalog:",
     "@prisma/client": "catalog:",
+    "busboy": "catalog:",
     "hono": "catalog:",
     "prisma": "catalog:",
     "ulid": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@types/busboy": "catalog:",
     "@types/node": "catalog:",
     "typescript": "catalog:"
   }

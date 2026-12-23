@@ -25,11 +25,13 @@ import {
   PutObjectCommand,
 } from "@aws-sdk/client-s3";
 import { bodyLimit } from "hono/body-limit";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { mkdtemp, open, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ulid } from "ulid";
 import { inspectPdf, PdfError, renderThumbnail } from "../lib/pdf.ts";
+import { streamUpload } from "../lib/upload.ts";
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 const getSlide = createRoute({
   method: "get",
@@ -148,6 +150,8 @@ const createSlide = createRoute({
       onError: (c) =>
         c.json({ code: "FILE_TOO_LARGE" as const, message: "ファイルは 50MB までです" }, 413),
     }),
+    // PDF をメモリに持たず一時ファイルに流し込む（バリデーターより先に動かす）
+    streamUpload("file"),
   ] as const,
   tags: ["slides"],
   request: {
@@ -348,10 +352,20 @@ export const slideRoutes = createRouter()
     const me = c.get("username");
     const { file, title, description, tags: rawTags, visibility } = c.req.valid("form");
 
-    if (file.size > MAX_FILE_SIZE)
+    // streamUpload が一時ファイルに書き出したもの。以降は中身をメモリに読まずに扱う
+    const upload = c.get("upload");
+    if (!upload)
+      return c.json({ code: "VALIDATION_FAILED" as const, message: "入力が正しくありません" }, 400);
+    if (upload.size > MAX_FILE_SIZE)
       return c.json({ code: "FILE_TOO_LARGE" as const, message: "ファイルは 50MB までです" }, 413);
-    const bytes = Buffer.from(await file.arrayBuffer());
-    if (!bytes.subarray(0, 5).equals(Buffer.from("%PDF-")))
+    const head = Buffer.alloc(5);
+    const fh = await open(upload.path, "r");
+    try {
+      await fh.read(head, 0, 5, 0);
+    } finally {
+      await fh.close();
+    }
+    if (!head.equals(Buffer.from("%PDF-")))
       return c.json(
         { code: "INVALID_FILE_TYPE" as const, message: "PDF ファイルを選んでください" },
         400,
@@ -370,10 +384,8 @@ export const slideRoutes = createRouter()
     let pages: number;
     let thumbnail: Buffer;
     try {
-      const pdfPath = join(dir, "slide.pdf");
-      await writeFile(pdfPath, bytes);
-      ({ pages } = await inspectPdf(pdfPath));
-      thumbnail = await renderThumbnail(pdfPath, dir);
+      ({ pages } = await inspectPdf(upload.path));
+      thumbnail = await renderThumbnail(upload.path, dir);
     } catch (e) {
       if (e instanceof PdfError) {
         const message =
@@ -394,7 +406,8 @@ export const slideRoutes = createRouter()
       new PutObjectCommand({
         Bucket: bucket,
         Key: fileKey,
-        Body: bytes,
+        Body: createReadStream(upload.path),
+        ContentLength: upload.size,
         ContentType: "application/pdf",
       }),
     );
@@ -417,7 +430,7 @@ export const slideRoutes = createRouter()
           pageCount: pages,
           originalFileName: file.name.slice(0, 255),
           fileKey,
-          fileSize: file.size,
+          fileSize: upload.size,
           thumbnailKey,
           visibility,
           tags: {
