@@ -2,8 +2,6 @@
 
 traP 内製のスライド共有サービスです。PDF をアップロードすると、部員がブラウザで読めるようになります。
 
-本番：<https://trapdeck.trap.show/>（traP 部員のみ）
-
 ## 技術構成
 
 |                |                                                                                         |
@@ -11,23 +9,21 @@ traP 内製のスライド共有サービスです。PDF をアップロード�
 | フロントエンド | React + TypeScript / React Router / TanStack Query / Mantine / Tailwind CSS / react-pdf |
 | バックエンド   | Hono + TypeScript / @hono/zod-openapi / Prisma 7                                        |
 | DB             | MariaDB                                                                                 |
-| ファイル保管   | S3 互換ストレージ（本番は traP の MinIO）                                               |
-| 認証           | NeoShowcase の部員認証（traQ）。ユーザー名は `X-Forwarded-User` ヘッダーで受け取る      |
+| ファイル保管   | S3 互換ストレージ（本番環境は MinIO）                                                   |
+| 認証           | NeoShowcaseの部員認証ユーザー名は `X-Forwarded-User` ヘッダーで受け取る                 |
 | PaaS           | NeoShowcase                                                                             |
 | ツールチェイン | Vite+（`vp`）                                                                           |
 
 ```
-apps/web       フロントエンド（SPA）
-apps/server    バックエンド（API）。本番ではビルド済みの web も配信する
+apps/web       フロントエンド
+apps/server    バックエンド/本番ではビルド済みの web も配信する
 packages/api   API の型（server が生成した openapi.json から作る）
 ```
 
 ## 必要なもの
 
 - **[Vite+](https://viteplus.dev/guide/)**（`vp` コマンド）
-  - Node.js と pnpm は、`vp` がリポジトリの指定どおりのバージョンを用意するので、別に入れなくてよい
 - **Docker**（Docker Compose が使えること）
-  - Windows では Docker Desktop を入れ、WSL から使う場合は Settings → Resources → WSL integration を ON にする
 - **poppler-utils**（PDF のページ数を読む `pdfinfo` と、サムネイルを作る `pdftoppm`）
 
   ```bash
@@ -82,7 +78,7 @@ vp run dev
 ```
 
 - 画面：<http://localhost:5173>
-- API：<http://localhost:8787/api/v1>（画面からは Vite のプロキシ経由で呼ばれる）
+- API：<http://localhost:8787/api/v1>
 
 ## 開発でよく使うコマンド
 
@@ -102,33 +98,3 @@ vp run ready              # 上の3つをまとめて
   ```
 
 - DB のスキーマを変えたら、`apps/server/prisma/migrations/` にマイグレーションを足してください。
-
-## 本番と同じコンテナで確かめる
-
-```bash
-docker build -t trapdeck .
-docker run --rm -p 8787:8787 \
-  -e DATABASE_URL=mysql://trapdeck:trapdeck@host.docker.internal:3307/trapdeck \
-  -e S3_ENDPOINT=http://host.docker.internal:9100 \
-  -e S3_BUCKET=trapdeck -e S3_ACCESS_KEY_ID=trapdeck -e S3_SECRET_ACCESS_KEY=trapdeck \
-  -e S3_REGION=us-east-1 \
-  trapdeck
-```
-
-本番モードでは `DEV_USER` が効かないので、API を叩くときは `X-Forwarded-User` ヘッダーを付けてください。
-
-```bash
-curl -H "X-Forwarded-User: <traQ ID>" http://localhost:8787/api/v1/me
-```
-
-## デプロイ
-
-1. `master` への PR で、GitHub Actions が check・test・build・Docker のビルドを確かめる
-2. `master` にマージされ、全部通ったら、そのコミットまで `deploy` ブランチを進める
-3. NeoShowcase が `deploy` ブランチの Dockerfile をビルドして入れ替える（起動時にマイグレーションも当たる）
-
-## 困ったとき
-
-- **`minio/minio` のイメージが取れない**：公式のイメージは Docker Hub から消えました。最新の `compose.yaml`（Chainguard のイメージ）を使ってください。
-- **アップロードでサムネイルが作れない**：`pdftoppm` と `pdfinfo` が入っているか確かめてください（`pdftoppm -v`）。
-- **`vp` の動きがおかしい**：`vp env doctor` の出力を添えて相談してください。
