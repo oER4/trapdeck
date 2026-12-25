@@ -18,8 +18,11 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+  # minio/minio は Docker Hub から消えたので、Chainguard のイメージを使う（CI と同じ）
   minio:
-    image: minio/minio
+    image: cgr.dev/chainguard/minio:latest
+    # このイメージは root 以外で動くが、名前付きボリュームは root の持ち物になり書き込めないので、root で動かす
+    user: "0:0"
     command: server /data --console-address ":9001"
     ports:
       - "9100:9000"
@@ -29,11 +32,16 @@ services:
       MINIO_ROOT_PASSWORD: trapdeck
     volumes:
       - minio-data:/data
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+  # 開発用のバケット trapdeck を作る（テスト用の trapdeck-test はテストが自分で作る）。
+  # MinIO の起動が間に合わなければ失敗するので、成功するまで繰り返す
+  minio-init:
+    image: cgr.dev/chainguard/minio-client:latest
+    depends_on:
+      - minio
+    environment:
+      MC_HOST_local: http://trapdeck:trapdeck@minio:9000
+    command: ["mb", "--ignore-existing", "local/trapdeck"]
+    restart: on-failure
 volumes:
   mariadb-data:
   minio-data:
